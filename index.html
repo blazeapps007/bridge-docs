@@ -5,157 +5,132 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SteemVM’s two bridges</title>
 <style>
-/* Keys: right / left arrow, Home, End, F for full screen. Print to PDF gives one page per slide. */
 :root{
-  --cobalt:#171fc9; --ink:#0d1140; --sign:#f0b90b; --paper:#f5f7ff; --mist:#d9defa; --slate:#474c78;
+  --cobalt:#171fc9; --ink:#0d1140; --sign:#f0b90b; --paper:#f5f7ff; --mist:#d3d9f7; --slate:#474c78;
   --head:"Barlow Semi Condensed","Bahnschrift","DIN Alternate",sans-serif;
   --body:"Barlow","Bahnschrift","Segoe UI",sans-serif;
+  --gut:clamp(18px,4vw,64px);
 }
 *{box-sizing:border-box;margin:0}
-html{background:var(--ink);color:var(--ink);font-family:var(--body);font-variant-numeric:tabular-nums}
+html{background:var(--paper);color:var(--ink);font:400 18px/1.45 var(--body);font-variant-numeric:tabular-nums}
 body{overflow-x:hidden}
-h1,h2,h3{font-family:var(--head);text-wrap:balance}
-h1{font-size:128px;line-height:.98;font-weight:700;letter-spacing:-.015em}
-h2{font-size:60px;line-height:1.06;font-weight:700;letter-spacing:-.008em}
-h2.big{font-size:92px}
-p,li,td,th,dd,dt{font-size:28px;line-height:1.36}
-a{color:inherit;text-underline-offset:.16em}
+h1,h2,h3{font-family:var(--head);font-weight:700;line-height:1.1;text-wrap:balance}
 b,strong{font-weight:600}
-:focus-visible{outline:4px solid var(--sign);outline-offset:4px}
+a{color:inherit;text-underline-offset:.16em}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:3px solid var(--focus,var(--cobalt));outline-offset:3px}
+.in{max-width:1480px;margin:0 auto;padding-left:var(--gut);padding-right:var(--gut)}
 
-/* Slides */
-.slide{position:relative;background:var(--paper);display:flex;flex-direction:column}
-.pad{padding:76px 80px 84px;flex:1;display:flex;flex-direction:column}
-.slide.open{--band:var(--cobalt);--on:#fff;--line:#fff;--plate:#fff;--plate-ink:var(--cobalt)}
-.slide.pending{--band:var(--sign);--on:var(--ink);--line:var(--ink);--plate:var(--ink);--plate-ink:var(--sign)}
-.slide.both{--band:var(--ink);--on:#fff;--line:#fff;--plate:#fff;--plate-ink:var(--ink)}
-.full{background:var(--band);color:var(--on)}
-.top{display:flex;justify-content:space-between;align-items:flex-start;gap:48px}
-.sign{flex:none;font-family:var(--head);font-weight:600;font-size:25px;line-height:1;padding:12px 18px 13px;border-radius:5px;background:var(--plate);color:var(--plate-ink);margin-top:8px}
-.paper .sign{background:var(--band);color:var(--on)}
-.lead{font-size:34px;line-height:1.36;max-width:34em;margin-top:26px}
-
-/* Title */
-.title .words{padding:96px 80px 0;color:#fff}
-.title .words p{font-size:38px;margin-top:28px}
-.title svg{margin-top:auto;display:block;width:100%}
-
-/* Flow slides */
-.band{background:var(--band);color:var(--on)}
-.band .top{padding:52px 80px 0;height:140px}
-.scene{display:block;width:100%;height:auto}
-.steps{list-style:none;padding:0 80px;margin-top:0;display:grid;grid-template-columns:repeat(4,1fr);gap:32px}
-.steps button{all:unset;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-start;width:100%;height:100%;box-sizing:border-box;border-top:8px solid var(--mist);padding:18px 0 0}
-.steps button:focus-visible{outline:4px solid var(--cobalt);outline-offset:4px}
-.steps h3{font-size:31px;line-height:1.12;font-weight:600}
-.steps p{font-size:25px;line-height:1.32;margin-top:8px;color:var(--slate)}
-.steps .done button{border-color:var(--band)}
-.steps .now button{border-color:var(--band)}
-.steps.live li:not(.now) h3,.steps.live li:not(.now) p{color:#6a6f97}
-.steps.live .now p{color:var(--ink)}
-.note{font-size:25px;line-height:1.35;margin:auto 0 0;padding:0 80px 40px;max-width:1420px}
-
-/* Drawing */
+/* ---- the transfer ---- */
+.band{--band:var(--cobalt);--line:#fff;--focus:#fff;background:var(--band);color:var(--line);transition:background-color .35s,color .35s;overflow:hidden}
+.bnb .band{--band:var(--sign);--line:var(--ink);--focus:var(--ink)}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 32px;padding-top:22px}
+h1{font-size:clamp(30px,3.1vw,46px)}
+.pick{display:flex;flex-wrap:wrap;border:2px solid var(--line);border-radius:8px;overflow:hidden}
+.pick button{padding:9px 16px 10px;font-weight:600;line-height:1.2}
+.pick button[aria-pressed=true]{background:var(--line);color:var(--band)}
+.pick small{font-size:15px;font-weight:500;margin-left:8px}
+.band :focus-visible{outline-offset:-5px}
+.pick button[aria-pressed=true]:focus-visible{outline-color:var(--band)}
+#form{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding-top:20px;padding-bottom:6px;font:600 24px/1.2 var(--head)}
+form input{width:6.2em;background:none;border:0;border-bottom:3px solid var(--line);padding:4px 2px;font-weight:700}
+form input:focus-visible{outline-offset:4px}
+form .pick{border-width:2px;font-size:18px;font-family:var(--body)}
+form .pick button{padding:7px 13px 8px}
+.turn{border:2px solid var(--line);border-radius:8px;padding:7px 13px 8px;font:600 18px/1.2 var(--body)}
+.go{background:var(--line);color:var(--band);border-radius:8px;padding:11px 30px 12px;font:700 22px/1.1 var(--head)}
+.band .go:focus-visible{outline-offset:3px}
+.scene{display:block;width:100%;height:clamp(210px,33vh,380px);overflow:visible}
 .scene text{font-family:var(--head);font-weight:600}
-.coin,.msg,.gate{transition:transform .7s cubic-bezier(.5,0,.2,1),opacity .35s}
-.coin .in{transition:transform .5s cubic-bezier(.3,0,.2,1.2);transform-box:fill-box;transform-origin:center}
+.coin,.msg,.gate{transition:transform .8s cubic-bezier(.5,0,.2,1),opacity .35s}
+.coin .pop{transition:transform .5s cubic-bezier(.3,0,.2,1.2);transform-box:fill-box;transform-origin:center}
+.last .pop{transition-delay:.55s}.last .msg{transition:transform .8s cubic-bezier(.5,0,.2,1),opacity .3s .6s}
 
-/* Facts and tables */
-.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:0 72px;margin-top:auto}
-.facts div{border-top:3px solid currentColor;padding:18px 0 30px}
-.facts dd{font-family:var(--head);font-weight:700;font-size:68px;line-height:1.05}
-.facts dt{margin-top:4px;font-size:28px}
-.facts div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
-table{border-collapse:collapse;width:100%}
-th,td{text-align:left;vertical-align:top;padding:13px 28px 13px 0;border-bottom:2px solid var(--mist);font-weight:400}
-thead th{font-family:var(--head);font-weight:600;font-size:28px;border-bottom:4px solid var(--ink)}
-tbody th{font-weight:600}
-.full table th,.full table td{border-color:color-mix(in srgb,var(--on) 32%,transparent)}
-.full thead th{border-color:var(--on)}
-.small{font-size:23px;color:var(--slate)}
-.full .small{color:inherit}
-.split{display:grid;grid-template-columns:1fr 1fr;gap:88px;margin-top:44px}
-.split h3{font-size:36px;font-weight:700;margin-bottom:12px}
-.warn{background:var(--ink);color:#fff;border-radius:8px;padding:28px 32px}
+.under{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:20px 72px;padding-top:26px}
+.say{min-height:116px}
+.say h2{font-size:clamp(26px,2.5vw,38px)}
+.say p{font-size:20px;margin-top:8px;max-width:38em}
+.ctl{display:flex;align-items:center;gap:8px;margin-top:12px;min-height:42px}
+.ctl button{border:2px solid var(--ink);border-radius:8px;padding:6px 14px 7px;font-weight:600;line-height:1.2}
+.ctl button:disabled{opacity:.35;cursor:default}
+.ctl button:not(:disabled):hover,.if button:hover{background:var(--ink);color:#fff}
+.ctl span{margin-left:8px;color:var(--slate)}
+.bill{border-top:3px solid var(--ink)}
+.bill div{display:flex;justify-content:space-between;gap:20px;padding:6px 0;border-bottom:1px solid var(--mist)}
+.bill dd{text-align:right;font-weight:600}
+.bill .get{font-size:22px}
+.bill .share{display:block;padding:8px 0 9px}
+.bill .share dt{font-size:16px;color:var(--slate)}
+.bill .share dd{display:flex;gap:3px;margin-top:5px;text-align:left;font-size:15px;line-height:1.2}
+.bill .share span{background:var(--sign);padding:5px 8px 6px;min-width:0}
+.bill .share b{display:block;font-size:17px}
 
-/* Weights */
-.weights{position:relative;margin-top:92px}
-.weights .bar{display:flex;gap:3px;height:132px}
-.weights .bar span{background:var(--cobalt);color:#fff;font-family:var(--head);font-weight:600;font-size:25px;line-height:1.1;padding:14px 0 0 12px;overflow:hidden;white-space:nowrap;min-width:0}
-.weights .bar span i{display:block;font-style:normal;font-size:34px}
-.weights .bar span.rest{padding:0}
-.weights .mark{position:absolute;left:75%;top:-56px;bottom:-16px;border-left:5px solid var(--sign)}
-.weights .mark b{position:absolute;right:16px;top:-6px;white-space:nowrap;font-size:28px}
-.three{display:grid;grid-template-columns:repeat(3,1fr);gap:56px;margin-top:auto}
-.three h3{font-size:34px;font-weight:600;margin-bottom:8px}
+.vals{padding-top:20px;padding-bottom:30px}
+.vals .row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 28px}
+.vals h3{font-size:22px}
+.meter{position:relative;height:22px;background:var(--mist);margin:10px 0 14px;border-radius:3px}
+.meter i{position:absolute;inset:0 auto 0 0;width:0;background:var(--cobalt);border-radius:3px;transition:width .18s linear}
+.meter u{position:absolute;top:-6px;bottom:-6px;width:4px;margin-left:-2px;background:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chips button{border:2px solid var(--mist);background:#fff;border-radius:6px;padding:4px 10px 5px;font-size:16px;line-height:1.25;transition:background-color .15s}
+.chips button:hover{border-color:var(--slate)}
+.chips button.on{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.chips button.off{background:none;border:2px dashed var(--slate);color:var(--slate);text-decoration:line-through}
+.chips small{font-size:15px;margin-left:5px}
+.if{display:flex;flex-wrap:wrap;align-items:center;gap:9px 10px;padding-top:22px}
+.if h3{font-size:22px;margin-right:6px}
+.if button{border:2px solid var(--ink);border-radius:8px;padding:7px 14px 8px;font-weight:500;line-height:1.2}
+.if button[aria-pressed=true]{background:var(--ink);color:#fff}
 
-/* Fee split */
-.fee{display:flex;gap:4px;margin-top:18px;height:122px}
-.fee div{background:var(--sign);padding:20px 22px;font-size:26px;line-height:1.25}
-.fee b{display:block;font-family:var(--head);font-size:42px;font-weight:700;line-height:1.1}
+/* ---- power ---- */
+.power{--focus:#fff;background:var(--ink);color:#fff;padding:64px 0 60px}
+.power h2,.next h2{font-size:clamp(30px,3.4vw,50px)}
+.power .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px 80px;margin-top:30px}
+.power .lead{margin-top:10px;font-size:20px}
+.power .sum{font:700 88px/1 var(--head);margin:26px 0 4px}
+.power .verdict{font-size:22px;line-height:1.35;min-height:3.9em;max-width:25em;text-wrap:balance}
+.power .chips button{background:none;border-color:#6a70a8;color:#fff}
+.power .chips button:hover{border-color:#fff}
+.power .chips button.on{background:var(--sign);border-color:var(--sign);color:var(--ink)}
+.sets{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:16px}
+.sets button{padding:2px 0;text-decoration:underline;text-underline-offset:.2em}
+.can{list-style:none;padding:0;border-top:1px solid #4a5092}
+.can li{display:grid;grid-template-columns:5.6em 1fr auto;gap:18px;align-items:baseline;padding:11px 14px;border-bottom:1px solid #4a5092;color:#aab0e0;transition:background-color .2s}
+.can b{font:700 22px/1.2 var(--head)}
+.can em{font-style:normal;font-size:16px;white-space:nowrap}
+.can li.yes{background:var(--sign);color:var(--ink);border-color:var(--ink)}
+.can li.yes em{font-weight:600}
+.trust{margin-top:22px;max-width:40em}
 
-/* To-do */
-.todo{padding:0;list-style:none}
-.todo li{position:relative;padding:16px 0 16px 52px;border-bottom:2px solid var(--mist)}
-.todo li::before{content:"";position:absolute;left:2px;top:22px;width:26px;height:26px;border:3px dashed var(--ink);border-radius:4px}
-.todo.done li::before{border-style:solid;background:var(--cobalt);border-color:var(--cobalt)}
-.todo.done li::after{content:"";position:absolute;left:11px;top:26px;width:8px;height:15px;border:solid #fff;border-width:0 4px 4px 0;transform:rotate(42deg)}
+/* ---- what is left ---- */
+.next{padding:64px 0 28px}
+.next .cols{display:grid;grid-template-columns:1fr 1fr;gap:36px 80px;margin-top:26px}
+.next h3{font-size:25px;margin-bottom:8px}
+.next ul{list-style:none;padding:0}
+.next li{position:relative;padding:9px 0 9px 36px;border-bottom:1px solid var(--mist)}
+.next li::before{content:"";position:absolute;left:2px;top:13px;width:18px;height:18px;border:2px dashed var(--ink);border-radius:3px}
+.next .done{margin-top:14px;color:var(--slate)}
+.warn{background:var(--sign);padding:16px 20px;border-radius:8px;margin-top:32px}
+details{border-top:1px solid var(--mist);padding:14px 0}
+details:first-of-type{margin-top:40px}
+summary{cursor:pointer;font:600 22px/1.3 var(--head)}
+details>*:not(summary){margin-top:12px;max-width:52em}
+dl.parts{display:grid;grid-template-columns:auto 1fr;gap:6px 22px}
+dl.parts dt{font-weight:600}
+footer{padding:20px 0 40px;color:var(--slate)}
 
-.compare td,.compare th{padding:9.5px 28px 9.5px 0;font-size:25.5px;line-height:1.28}
-.compare col:first-child{width:19.5%} .compare col:nth-child(2){width:39%}
-.compare .c1{color:var(--cobalt)}
-.rules col:first-child{width:17%} .rules col:nth-child(2){width:39%}
-.risks col:first-child{width:40%} .risks td,.risks th{padding-top:14px;padding-bottom:14px}
-.parts td,.parts th{font-size:26px;padding:11px 20px 11px 0} .parts tbody th{width:7.2em;padding-left:14px} .parts thead th:first-child{padding-left:14px}
-.parts.wide td,.parts.wide th{padding-top:15px;padding-bottom:15px} .parts.wide tbody th{width:5em}
-.holds th,.holds td{background:var(--sign)}
-.compare thead th{font-size:32px;padding-bottom:12px}
-.tag{display:inline-block;border-radius:5px;padding:3px 12px 5px;font-weight:600;color:#fff;background:var(--cobalt)}
-.tag.p{background:var(--sign);color:var(--ink)}
-
-/* Controls */
-nav{position:fixed;right:16px;bottom:14px;display:flex;align-items:center;gap:4px;z-index:5;font:600 16px/1 var(--body);background:#fff;color:var(--ink);border-radius:8px;padding:4px;border:1px solid var(--mist)}
-nav button{all:unset;cursor:pointer;width:36px;height:32px;display:grid;place-items:center;border-radius:5px}
-nav button:hover{background:var(--mist)} nav button:focus-visible{outline:3px solid var(--cobalt)}
-nav button[disabled]{opacity:.3;cursor:default}
-nav span{min-width:58px;text-align:center}
-
-/* Presentation: one slide of 1600 x 900, scaled to the window */
-@media screen{
-  .stage{overflow:hidden;height:100vh}
-  .stage main{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--k,1))}
-  .stage .slide{position:absolute;inset:0;visibility:hidden;overflow:hidden}
-  .stage .slide.on{visibility:visible}
-  .stage .steps{margin-top:30px}
+@media(max-width:900px){
+  .under,.power .cols,.next .cols{grid-template-columns:minmax(0,1fr)}
+  .under{gap:18px}
+  .scene{height:auto;aspect-ratio:720/400}
+  .say{min-height:168px}
+  .say p{font-size:18px}
+  .power{padding:44px 0}.next{padding-top:44px}
+  .can li{grid-template-columns:5.6em 1fr;gap:2px 12px}.can em{grid-column:2}
+  .bridges{width:100%;flex-direction:column}.bridges button{text-align:left}
 }
-/* Phones and narrow windows: a page to scroll */
-@media screen{
-  body:not(.stage) nav{display:none}
-  body:not(.stage) .slide{border-bottom:8px solid var(--ink)}
-  body:not(.stage) h1{font-size:56px} body:not(.stage) h2{font-size:34px} body:not(.stage) h2.big{font-size:44px}
-  body:not(.stage) :is(p,li,td,th,dt,.lead,.steps p,.note,.small,.compare td,.compare th){font-size:18px}
-  body:not(.stage) :is(.pad,.title .words){padding:32px 20px}
-  body:not(.stage) .top{flex-direction:column-reverse;gap:14px}
-  body:not(.stage) .band .top{padding:28px 20px 12px;height:auto}
-  body:not(.stage) .sign{font-size:18px;margin:0}
-  body:not(.stage) .band .wrap{overflow-x:auto} body:not(.stage) .band .scene{width:860px}
-  body:not(.stage) .steps{grid-template-columns:1fr;padding:20px;gap:18px} body:not(.stage) .steps h3{font-size:22px}
-  body:not(.stage) .note{padding:0 20px 28px}
-  body:not(.stage) :is(.split,.three,.facts){grid-template-columns:1fr;gap:28px;margin-top:28px}
-  body:not(.stage) .facts{gap:0} body:not(.stage) .facts dd{font-size:42px}
-  body:not(.stage) .weights .bar span{font-size:0;padding:0}
-  body:not(.stage) .weights .bar span i{font-size:15px;padding:8px 0 0 5px} body:not(.stage) .weights .mark b{font-size:16px}
-  body:not(.stage) .fee{flex-direction:column;height:auto} body:not(.stage) .fee div{flex:none!important}
-  body:not(.stage) .tablewrap{overflow-x:auto} body:not(.stage) .tablewrap table{min-width:560px} body:not(.stage) .tablewrap :is(.parts,.risks){min-width:0} body:not(.stage) .parts :is(th,td){font-size:18px} body:not(.stage) .parts tbody th{width:5.6em} body:not(.stage) .pad>:is(p,.small){margin-top:20px!important} body:not(.stage) .split{grid-template-columns:minmax(0,1fr)!important}
-}
-@media (prefers-reduced-motion:reduce){.coin,.msg,.gate,.coin .in{transition:none}}
-@page{size:1600px 900px;margin:0}
-@media print{
-  nav{display:none} main{transform:none!important}
-  .slide{width:1600px;height:900px;break-after:page;overflow:hidden;visibility:visible!important}
-  .steps{margin-top:30px}
-  *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
-}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <!-- Barlow, SIL Open Font License -->
 <style>
@@ -169,440 +144,350 @@ nav span{min-width:58px;text-align:center}
 <body>
 <main>
 
-<section class="slide both title" style="background:var(--cobalt)">
-  <div class="words">
-    <h1>SteemVM’s two bridges</h1>
-    <p>One is open today. The other is built and waits for the validators’ approval.</p>
-  </div>
-  <svg class="scene" id="cover" viewBox="0 0 1600 500" role="img" aria-label="Steem and SteemVM are joined by a finished bridge. SteemVM and BNB Chain are joined by a dashed one that is not open yet."></svg>
-</section>
-
-<section class="slide both flow" data-flow="idea">
-  <div class="band"><div class="top"><h2>The coins never cross. A signed message does.</h2><span class="sign">Both bridges</span></div><div class="wrap"></div></div>
-  <ol class="steps">
-    <li><button><h3>Lock</h3><p>Your coins are locked on the chain they come from.</p></button></li>
-    <li><button><h3>Check</h3><p>SteemVM’s validators each see it with their own computer and sign.</p></button></li>
-    <li><button><h3>Create</h3><p>With enough signatures, the other chain creates the same amount for you, minus the fee.</p></button></li>
-    <li><button><h3>Come back</h3><p>The copy is destroyed, and the original is released.</p></button></li>
-  </ol>
-  <p class="note">The same 13 validators are behind both bridges. A validator with more stake has a bigger say.</p>
-</section>
-
-<section class="slide open full">
-  <div class="pad">
-    <div class="top"><h2 class="big">The bridge to Steem is open</h2><span class="sign">Steem ↔ SteemVM: open</span></div>
-    <p class="lead">Send STEEM or SBD from Steem and use it on SteemVM. STEEM pays for transactions there and can be staked. SBD works in Ethereum wallets like any other token.</p>
-    <dl class="facts">
-      <div><dt>STEEM held by svm.bank on Steem</dt><dd>137,108</dd></div>
-      <div><dt>STEEM the bridge owes to SteemVM</dt><dd>137,102</dd></div>
-      <div><dt>deposits recorded, all of them credited</dt><dd>128</dd></div>
-      <div><dt>withdrawals requested, all of them paid</dt><dd>9</dd></div>
-    </dl>
-    <p class="small">Read from both chains on 26 December 2026, 03:21 UTC.</p>
-  </div>
-</section>
-
-<section class="slide open flow" data-flow="in">
-  <div class="band"><div class="top"><h2>Steem to SteemVM takes one to two minutes</h2><span class="sign">Steem ↔ SteemVM: open</span></div><div class="wrap"></div></div>
-  <ol class="steps">
-    <li><button><h3>You send 100 STEEM</h3><p>To <b>svm.bank</b> on Steem, with your SteemVM address as the memo.</p></button></li>
-    <li><button><h3>Validators watch Steem</h3><p>They wait about a minute, until nobody can reverse the transfer.</p></button></li>
-    <li><button><h3>Two thirds agree</h3><p>Validators with two thirds of the stake must report the same facts.</p></button></li>
-    <li><button><h3>99.75 STEEM arrive</h3><p>SteemVM creates them. The fee of 0.25% goes to everyone who stakes.</p></button></li>
-  </ol>
-  <p class="note"><b>Check the memo.</b> Without a valid address, the STEEM stays in svm.bank, and the chain has no way to return it. Try a small amount first.</p>
-</section>
-
-<section class="slide open flow" data-flow="out">
-  <div class="band"><div class="top"><h2>Back to Steem usually takes a few minutes</h2><span class="sign">Steem ↔ SteemVM: open</span></div><div class="wrap"></div></div>
-  <ol class="steps">
-    <li><button><h3>You bridge out 100 STEEM</h3><p>You name a Steem account. SteemVM destroys 99.75, and 0.25 goes to stakers.</p></button></li>
-    <li><button><h3>Validators check it</h3><p>One of them proposes the payment. The others compare it with your request.</p></button></li>
-    <li><button><h3>75% sign</h3><p>svm.bank can pay only with signatures from 75% of the weight.</p></button></li>
-    <li><button><h3>99.75 STEEM arrive</h3><p>On Steem, with your own memo. So you can also pay to an exchange.</p></button></li>
-  </ol>
-  <p class="note"><b>If a payment gets stuck,</b> SteemVM returns the 99.75 STEEM to you by itself after about 3.5 days. The fee isn’t returned.</p>
-</section>
-
-<section class="slide open paper">
-  <div class="pad">
-    <div class="top"><h2>Nobody can empty svm.bank alone</h2><span class="sign">Steem ↔ SteemVM: open</span></div>
-    <p class="lead">The account has no key of its own. The 13 validators sign for it together, and each signature weighs as much as that validator’s stake.</p>
-    <div class="weights"><div class="bar" id="bar"></div><div class="mark"><b>75% needed</b></div></div>
-    <p class="small" id="others" style="margin-top:26px"></p>
-    <div class="three">
-      <div><h3>At least five must sign</h3><p>The four largest together have 69.09%, which isn’t enough.</p></div>
-      <div><h3>Nobody can block it alone</h3><p>That takes more than 25%. The largest validator has 23.94%.</p></div>
-      <div><h3>Weights follow the stake</h3><p>When stake moves, the validators update the account on Steem by themselves.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="slide open paper">
-  <div class="pad">
-    <div class="top"><h2>The Steem bridge in detail</h2><span class="sign">Steem ↔ SteemVM: open</span></div>
-    <div class="tablewrap" style="margin-top:34px"><table class="compare rules"><colgroup><col><col><col></colgroup>
-      <thead><tr><td></td><th>From Steem</th><th>Back to Steem</th></tr></thead>
-      <tbody>
-        <tr><th>How you start</th><td>Send STEEM or SBD to svm.bank from any Steem wallet</td><td>Bridge out on SteemVM and name a Steem account. A smart contract can do this with STEEM only</td></tr>
-        <tr><th>Memo</th><td>Your 0x… or steem1… address. Both lead to the same account</td><td>Your choice, up to 256 bytes. It arrives unchanged</td></tr>
-        <tr><th>Fee</th><td>0.25%, rounded down. Under 0.4 STEEM or SBD it’s zero</td><td>The same, plus a little gas in STEEM</td></tr>
-        <tr><th>Limits</th><td>No minimum and no maximum</td><td>None per transfer. In total, no more can leave than came in</td></tr>
-        <tr><th>Who must agree</th><td>Two thirds of the stake</td><td>75% to pay, then two thirds confirm the payment</td></tr>
-        <tr><th>If they don’t agree</th><td>The deposit expires after about 3.5 days. Validators can report it again</td><td>You get the amount back after about 3.5 days, without the fee</td></tr>
-        <tr><th>If you mistype</th><td>The coins stay in svm.bank or go to a stranger’s address. Nobody can undo it</td><td>SteemVM doesn’t check that the Steem account exists, so check the name yourself</td></tr>
-      </tbody></table></div>
-  </div>
-</section>
-
-<section class="slide pending full">
-  <div class="pad">
-    <div class="top"><h2 class="big">The bridge to BNB Chain<br>is built, but not open</h2><span class="sign">SteemVM ↔ BNB Chain: pending approval</span></div>
-    <p class="lead">It will open with three tokens from SteemVM. USDC from BNB Chain can follow. The validators decide on both, and there is no date yet.</p>
-    <div class="split" style="margin-top:auto;align-items:end">
-      <table>
-        <thead><tr><th>On SteemVM</th><th>On BNB Chain</th><th>Planned</th></tr></thead>
-        <tbody><tr><th>STEEM</th><td>wSTEEM</td><td>At the start</td></tr><tr><th>SBD</th><td>wSBD</td><td>At the start</td></tr><tr><th>SHERPA</th><td>wSHERPA</td><td>At the start</td></tr><tr><td>wUSDC</td><th>USDC</th><td>Later, by vote</td></tr></tbody>
-      </table>
-      <div class="warn"><p><b>Don’t buy wSTEEM, wSBD, wSHERPA or wUSDC today.</b> Ours don’t exist yet. The official addresses will be announced when the bridge opens.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="slide pending flow" data-flow="toBnb">
-  <div class="band"><div class="top"><h2>To BNB Chain, a transfer will take seconds</h2><span class="sign">SteemVM ↔ BNB Chain: pending approval</span></div><div class="wrap"></div></div>
-  <ol class="steps">
-    <li><button><h3>You send 1,000 STEEM</h3><p>To the bridge contract, with your BNB address. Its safe locks them on SteemVM.</p></button></li>
-    <li><button><h3>75% sign</h3><p>Each validator reads the transfer from its own node and signs it.</p></button></li>
-    <li><button><h3>A messenger carries it</h3><p>One of the validators brings the signatures to BNB Chain and pays the gas there.</p></button></li>
-    <li><button><h3>999 wSTEEM arrive</h3><p>BNB’s contract checks every signature again before it creates them.</p></button></li>
-  </ol>
-  <p class="note"><b>There is no refund and no cancel.</b> A delayed transfer isn’t lost: it stays locked and arrives later. In the launch rehearsal, most took 6 to 16 seconds.</p>
-</section>
-
-<section class="slide pending flow" data-flow="fromBnb">
-  <div class="band"><div class="top"><h2>The way back will be free</h2><span class="sign">SteemVM ↔ BNB Chain: pending approval</span></div><div class="wrap"></div></div>
-  <ol class="steps">
-    <li><button><h3>You return 999 wSTEEM</h3><p>BNB’s contract destroys them and records your SteemVM address.</p></button></li>
-    <li><button><h3>Validators check BNB</h3><p>They wait until the block is final. Two data providers must say the same.</p></button></li>
-    <li><button><h3>75% confirm</h3><p>No messenger is needed, because the validators can read BNB Chain themselves.</p></button></li>
-    <li><button><h3>999 STEEM arrive</h3><p>The safe sends them to you. There is nothing to claim.</p></button></li>
-  </ol>
-  <p class="note"><b>You pay only BNB’s own gas.</b> In our tests, returns took 10 to 30 seconds.</p>
-</section>
-
-<section class="slide pending flow" data-flow="usdcIn">
-  <div class="band"><div class="top"><h2>USDC from BNB Chain will arrive as wUSDC</h2><span class="sign">USDC: needs its own vote</span></div><div class="wrap"></div></div>
-  <ol class="steps">
-    <li><button><h3>You deposit 100 USDC</h3><p>You approve the amount, then deposit it into the safe with your SteemVM address.</p></button></li>
-    <li><button><h3>Validators check BNB</h3><p>They wait until the block is final. Two data providers must say the same.</p></button></li>
-    <li><button><h3>75% confirm</h3><p>No messenger is needed, because the validators can read BNB Chain themselves.</p></button></li>
-    <li><button><h3>100 wUSDC arrive</h3><p>SteemVM creates them for you. There is nothing to claim.</p></button></li>
-  </ol>
-  <p class="note"><b>The bridge takes no fee in this direction.</b> You pay BNB’s gas for two transactions. To use wUSDC on SteemVM, you also need a little STEEM for gas.</p>
-</section>
-
-<section class="slide pending flow" data-flow="usdcOut">
-  <div class="band"><div class="top"><h2>Back on BNB Chain, it’s USDC again</h2><span class="sign">USDC: needs its own vote</span></div><div class="wrap"></div></div>
-  <ol class="steps">
-    <li><button><h3>You send 100 wUSDC</h3><p>To the bridge contract. SteemVM destroys 99.90, and 0.10 is the bridge fee.</p></button></li>
-    <li><button><h3>75% sign</h3><p>Each validator reads the transfer from its own node and signs it.</p></button></li>
-    <li><button><h3>A messenger carries it</h3><p>It pays the gas on BNB Chain. You pay it back in STEEM, about 0.22 in the rehearsal.</p></button></li>
-    <li><button><h3>99.90 USDC arrive</h3><p>The safe on BNB Chain releases them after checking every signature.</p></button></li>
-  </ol>
-  <p class="note"><b>Keep some STEEM for the way back.</b> Gas and the messenger fee are always paid in STEEM, not in wUSDC. As with every token, there is no refund and no cancel.</p>
-</section>
-
-<section class="slide pending paper">
-  <div class="pad">
-    <div class="top"><h2>USDC is possible, but not on the list yet</h2><span class="sign">USDC: needs its own vote</span></div>
-    <div class="split" style="grid-template-columns:1.2fr 1fr;gap:72px;align-items:start">
-      <div><h3>The way to a listing</h3>
-        <ul class="todo done"><li>The contracts can hold tokens from BNB Chain</li><li>A test token went both ways on BNB’s test network</li></ul>
-        <ul class="todo"><li>The bridge itself opens first</li><li>Validators lose stake for a false signature, and the bridge has a full audit. Our own plan asks for both first</li><li>Validators choose a minimum, and limits that are small next to their stake</li><li><b>Validators vote for USDC with 75%</b></li></ul>
-      </div>
-      <div class="warn">
-        <h3>Know which USDC this is</h3>
-        <p>Circle, the company behind USDC, doesn’t issue it on BNB Chain. The token there is Binance’s version, known as Binance-Peg USDC.</p>
-        <p style="margin-top:16px">Whoever controls its contract can create more of it and change its code. The bridge can’t prevent that.</p>
-        <p style="margin-top:16px">wUSDC would be worth only as much as the USDC in the safe.</p>
+<section id="sim">
+  <div class="band">
+    <div class="in top">
+      <h1>SteemVM’s two bridges</h1>
+      <div class="pick bridges" role="group" aria-label="Bridge">
+        <button data-bridge="steem">Steem ↔ SteemVM<small>Open</small></button>
+        <button data-bridge="bnb">SteemVM ↔ BNB Chain<small>Not open yet</small></button>
       </div>
     </div>
-    <p class="small" style="margin-top:auto">USDC on BNB Chain: 0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d. Read on 26 December 2026.</p>
+    <form class="in" id="form" novalidate>
+      <label for="amt">Send</label>
+      <input id="amt" inputmode="decimal" autocomplete="off" maxlength="11">
+      <div class="pick" id="tokens" role="group" aria-label="Token"></div>
+      <span id="way"></span>
+      <button type="button" class="turn" id="turn">Turn around</button>
+      <button class="go" id="go">Send</button>
+    </form>
+    <div id="stage"></div>
+  </div>
+
+  <div class="in under">
+    <div>
+      <div class="say" aria-live="polite"><h2 id="sayh"></h2><p id="sayp"></p></div>
+      <div class="ctl"><button id="back">Back</button><button id="play">Pause</button><button id="fwd">Next</button><span id="count"></span></div>
+      <div class="if" id="ifs"></div>
+    </div>
+    <dl class="bill" id="bill"></dl>
+  </div>
+
+  <div class="in vals">
+    <div class="row"><h3 id="mtitle"></h3><span id="mnote"></span></div>
+    <div class="meter"><i id="fill"></i><u id="mark"></u></div>
+    <div class="chips" id="vals"></div>
   </div>
 </section>
 
-<section class="slide pending paper">
-  <div class="pad">
-    <div class="top"><h2>Sending 1,000 STEEM to BNB Chain<br>will cost about 1.22 STEEM</h2><span class="sign">SteemVM ↔ BNB Chain: pending approval</span></div>
-    <h3 style="font-size:34px;margin-top:52px">Bridge fee: 1 STEEM, which is 0.10%</h3>
-    <div class="fee">
-      <div style="flex:25"><b>0.25</b>treasury</div>
-      <div style="flex:25"><b>0.25</b>validators, by weight</div>
-      <div style="flex:50"><b>0.50</b>the messenger that delivers</div>
+<section class="power"><div class="in">
+  <h2>What could a group of validators do?</h2>
+  <p class="lead">Pick some and see. Each one counts as much as its stake.</p>
+  <div class="cols">
+    <div>
+      <div class="chips" id="group"></div>
+      <div class="sets"><button data-n="1">The largest</button><button data-n="4">The four largest</button><button data-n="5">The five largest</button><button data-n="13">All 13</button><button data-n="0">Nobody</button></div>
+      <p class="sum" id="sum"></p>
+      <p class="verdict" id="verdict" aria-live="polite"></p>
     </div>
-    <h3 style="font-size:34px;margin-top:44px">Messenger fee: about 0.22 STEEM</h3>
-    <p style="margin-top:8px;max-width:48em">This pays for the gas on BNB Chain, plus 10%. It’s added on top, and it moves with the gas price. The amount is from the launch rehearsal.</p>
-    <div class="three">
-      <div><h3>To SteemVM</h3><p>Free for every token, apart from BNB’s own gas.</p></div>
-      <div><h3>Minimum</h3><p>$5 per transfer to BNB Chain. In the rehearsal that was about 121 STEEM.</p></div>
-      <div><h3>Maximum</h3><p>None at launch. Validators can set a limit by vote.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="slide pending paper">
-  <div class="pad">
-    <div class="top"><h2>Nine contracts, and only two hold tokens</h2><span class="sign">SteemVM ↔ BNB Chain: pending approval</span></div>
-    <div class="split" style="grid-template-columns:1.25fr 1fr;gap:72px;align-items:start;margin-top:36px">
-      <div class="tablewrap"><table class="parts">
-        <thead><tr><th>On SteemVM</th><th>Its job</th></tr></thead>
-        <tbody>
-          <tr><th>Hub</th><td>The entrance: transfers, signatures, confirmations</td></tr>
-          <tr class="holds"><th>Custody</th><td>The safe: locked tokens and fees</td></tr>
-          <tr><th>Sets</th><td>Who the validators are, and their weights</td></tr>
-          <tr><th>Votes</th><td>What was proposed, and which votes count</td></tr>
-          <tr><th>Tokens</th><td>Which tokens are accepted, and the minimum</td></tr>
-          <tr><th>Fees</th><td>What a transfer costs, and who is owed what</td></tr>
-          <tr><th>Rpcs</th><td>The shared list of BNB data providers</td></tr>
-        </tbody></table></div>
-      <div class="tablewrap"><table class="parts">
-        <thead><tr><th>On BNB Chain</th><th>Its job</th></tr></thead>
-        <tbody>
-          <tr><th>Minter</th><td>Checks signatures, creates and destroys wrapped tokens</td></tr>
-          <tr class="holds"><th>Vault</th><td>The safe for tokens from BNB Chain, such as USDC. Empty at the start</td></tr>
-        </tbody></table>
-        <p style="margin-top:34px"><b>Each safe checks for itself.</b> It never pays out more than is locked, whatever the other contracts say.</p>
-        <p style="margin-top:14px"><b>Each wrapped token</b> is an ordinary token contract of its own. Only the bridge can create it, and its code can never change.</p>
-      </div>
-    </div>
-    <p class="small" style="margin-top:auto">The two safes are marked in yellow. Every name in full is in the guide at github.com/blazeapps007/evm-bridge.</p>
-  </div>
-</section>
-
-<section class="slide pending paper">
-  <div class="pad">
-    <div class="top"><h2>Messengers carry signatures, nothing more</h2><span class="sign">SteemVM ↔ BNB Chain: pending approval</span></div>
-    <div class="split" style="grid-template-columns:1.25fr 1fr;gap:72px;align-items:start">
-      <div class="tablewrap"><table class="parts wide">
-        <tbody>
-          <tr><th>Who</th><td>Any validator that switches it on. It’s optional</td></tr>
-          <tr><th>Needs</th><td>At least 0.005 BNB for gas, and approval by 75%</td></tr>
-          <tr><th>Turns</th><td>Each transfer gives them an order, with 20 seconds per turn. If one is offline, the next takes over</td></tr>
-          <tr><th>Earns</th><td>The messenger fee, and half of the bridge fee</td></tr>
-          <tr><th>Pays</th><td>All gas on BNB Chain, also for new validator weights and settings</td></tr>
-        </tbody></table></div>
-      <div class="warn">
-        <h3>What a messenger can’t do</h3>
-        <p>Change an amount or a recipient.</p>
-        <p style="margin-top:12px">Deliver the same transfer twice.</p>
-        <p style="margin-top:12px">Deliver anything without signatures from 75% of the weight.</p>
-        <p style="margin-top:12px">A dishonest one can only do nothing. Then the next one delivers.</p>
-      </div>
-    </div>
-    <p style="margin-top:auto"><b>If every messenger stops,</b> transfers to BNB Chain wait until one is back. The way to SteemVM goes on, because it doesn’t need them.</p>
-  </div>
-</section>
-
-<section class="slide pending paper">
-  <div class="pad">
-    <div class="top"><h2>Validators control it by vote,<br>and big changes have to wait</h2><span class="sign">SteemVM ↔ BNB Chain: pending approval</span></div>
-    <div class="split" style="grid-template-columns:1.25fr 1fr;gap:72px;align-items:start">
-      <div class="tablewrap"><table>
-        <thead><tr><th>Decision</th><th>Weight</th><th>Takes effect</th></tr></thead>
-        <tbody>
-          <tr><th>Stop the bridge</th><td>67%</td><td>At once</td></tr>
-          <tr><th>Reopen it</th><td>75%</td><td>48 hours after the stop</td></tr>
-          <tr><th>Reopen it quickly</th><td>90%</td><td>At once</td></tr>
-          <tr><th>Change the contracts</th><td>75%</td><td>After 48 hours</td></tr>
-          <tr><th>Raise a limit or fee</th><td>75%</td><td>After 48 hours</td></tr>
-          <tr><th>Add a token</th><td>75%</td><td>Once BNB confirms it</td></tr>
-        </tbody></table>
-        <p class="small" style="margin-top:22px">Nobody has an admin key, not even the person who deploys it.</p>
-      </div>
-      <div class="warn">
-        <h3>What users have to trust</h3>
-        <p>That validators with 75% of the weight stay honest and keep their keys safe.</p>
-        <p style="margin-top:16px">A thief with those keys could create tokens until the bridge stops. In drills, it stopped by itself after 28 to 42 seconds.</p>
-        <p style="margin-top:16px">Validators don’t lose stake for a false signature yet.</p>
-      </div>
+    <div>
+      <ul class="can" id="can"></ul>
+      <p class="trust">Whoever holds 75% could also create tokens that nothing backs. No contract can prevent that, and validators don’t lose stake for it yet. In drills with stolen keys, the BNB bridge stopped by itself after 28 to 42 seconds.</p>
     </div>
   </div>
-</section>
+</div></section>
 
-<section class="slide pending paper">
-  <div class="pad">
-    <div class="top"><h2>What happens when something goes wrong</h2><span class="sign">SteemVM ↔ BNB Chain: pending approval</span></div>
-    <div class="tablewrap" style="margin-top:34px"><table class="compare risks"><colgroup><col><col></colgroup>
-      <tbody>
-        <tr><th>More than 25% of the weight is offline</th><td>Transfers wait and arrive later. If they never return, two thirds can replace them after 28 days</td></tr>
-        <tr><th>A data provider reports something false</th><td>It doesn’t count, because a second one must say the same</td></tr>
-        <tr><th>An oracle sees tokens that nothing backs</th><td>It stops signing at once and votes to stop the bridge. 67% stop both sides</td></tr>
-        <tr><th>Keys with 75% of the weight are stolen</th><td>The thief can create and release tokens until the bridge stops. There is no limit on the amount unless validators set one</td></tr>
-        <tr><th>The bridge is stopped</th><td>New transfers and payouts wait. Wrapped tokens stay yours, and you can still send them on BNB Chain</td></tr>
-        <tr><th>A contract has a mistake</th><td>67% stop the bridge. 75% can replace the code, after 48 hours</td></tr>
-        <tr><th>Validators with 75% work together against users</th><td>No contract can stop them. This is what users have to trust</td></tr>
-      </tbody></table></div>
-  </div>
-</section>
-
-<section class="slide pending paper">
-  <div class="pad">
-    <div class="top"><h2>What has to happen before it opens</h2><span class="sign">SteemVM ↔ BNB Chain: pending approval</span></div>
-    <div class="split">
-      <div><h3>Done</h3><ul class="todo done">
-        <li>Contracts written and published</li>
-        <li>Transfers in both directions on BNB’s test network</li>
-        <li>Two internal security audits, both by AI</li>
-        <li>A launch rehearsal with 13 validators, on a copy of SteemVM</li>
-        <li>Oracle release v0.0.9a for validators</li>
-      </ul></div>
-      <div><h3>Still open</h3><ul class="todo">
+<section class="next"><div class="in">
+  <h2>What’s left before the BNB bridge opens</h2>
+  <div class="cols">
+    <div>
+      <h3>For STEEM, SBD and SHERPA</h3>
+      <ul>
         <li>Decide on an audit by an independent firm. Nobody independent has checked it so far</li>
-        <li>All 13 validators update and join. The start needs 90% of the stake</li>
-        <li>Deploy the contracts on both main networks</li>
-        <li>Each validator checks what was deployed</li>
-        <li><b>Validators vote to open it:</b> at once with 90%, or with 75% after 48 hours</li>
-      </ul></div>
+        <li>All 13 validators update and join. The start needs 90% of the weight</li>
+        <li>Deploy the contracts, and let each validator check them</li>
+        <li><b>Validators vote to open it</b></li>
+      </ul>
+      <p class="done">Done: the contracts, transfers both ways on BNB’s test network, two internal audits by AI, a launch rehearsal with 13 validators, and the oracle release.</p>
+    </div>
+    <div>
+      <h3>For USDC, after that</h3>
+      <ul>
+        <li>Validators lose stake for a false signature</li>
+        <li>The bridge has a full audit</li>
+        <li>Validators choose a minimum and limits for USDC</li>
+        <li><b>Validators vote for USDC with 75%</b></li>
+      </ul>
+      <p class="done">Done: a test token from BNB’s side went both ways.</p>
     </div>
   </div>
-</section>
+  <p class="warn"><b>Don’t buy wSTEEM, wSBD, wSHERPA or wUSDC today.</b> Ours don’t exist yet. The official addresses will be announced when the bridge opens.</p>
 
-<section class="slide both paper">
-  <div class="pad" style="padding-top:60px;padding-bottom:60px">
-    <h2>The two bridges side by side</h2>
-    <div class="tablewrap" style="margin-top:26px"><table class="compare"><colgroup><col><col><col></colgroup>
-      <thead><tr><td></td><th>Steem ↔ SteemVM</th><th>SteemVM ↔ BNB Chain</th></tr></thead>
-      <tbody>
-        <tr><th>Status</th><td><span class="tag">Open</span></td><td><span class="tag p">Pending approval</span></td></tr>
-        <tr><th>Tokens</th><td>STEEM, SBD</td><td>STEEM, SBD, SHERPA. USDC later, by vote</td></tr>
-        <tr><th>Originals are held in</th><td>svm.bank, an account on Steem</td><td>A safe contract on SteemVM. For USDC, one on BNB Chain</td></tr>
-        <tr><th>Weight needed</th><td>Two thirds to come in, 75% to pay out</td><td>75% in both directions</td></tr>
-        <tr><th>Bridge fee</th><td>0.25% in both directions, all to stakers</td><td>0.10% plus messenger fee to BNB, free to SteemVM</td></tr>
-        <tr><th>Usual time</th><td>One to two minutes in, a few minutes out</td><td>Under a minute in tests</td></tr>
-        <tr><th>Minimum</th><td>None</td><td>$5 to BNB Chain</td></tr>
-        <tr><th>If it gets stuck</th><td>Withdrawals are refunded after about 3.5 days</td><td>Transfers wait and arrive later</td></tr>
-        <tr><th>How the code changes</th><td>With an upgrade of the whole chain</td><td>Validators’ vote, then 48 hours</td></tr>
-      </tbody></table></div>
-    <p class="small" style="margin-top:auto">Use the open bridge at <a href="https://svmapp.com">svmapp.com</a>. Read more at <a href="https://docs.svmapp.com">docs.svmapp.com</a> and <a href="https://github.com/blazeapps007/evm-bridge">github.com/blazeapps007/evm-bridge</a>.</p>
-  </div>
-</section>
-
+  <details><summary>Which USDC is it?</summary>
+    <p>Circle, the company behind USDC, doesn’t issue it on BNB Chain. The token there is Binance’s version, known as Binance-Peg USDC. Whoever controls its contract can create more of it and change its code, and the bridge can’t prevent that.</p>
+    <p>Its address is <span style="overflow-wrap:anywhere">0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d</span>, read on 26 December 2026.</p>
+  </details>
+  <details><summary>The nine contracts of the BNB bridge</summary>
+    <dl class="parts">
+      <dt>Hub</dt><dd>The entrance on SteemVM: transfers, signatures, confirmations</dd>
+      <dt>Custody</dt><dd>The safe on SteemVM: locked tokens and fees</dd>
+      <dt>Sets</dt><dd>Who the validators are, and their weights</dd>
+      <dt>Votes</dt><dd>What was proposed, and which votes count</dd>
+      <dt>Tokens</dt><dd>Which tokens are accepted, and the minimum</dd>
+      <dt>Fees</dt><dd>What a transfer costs, and who is owed what</dd>
+      <dt>Rpcs</dt><dd>The shared list of BNB data providers</dd>
+      <dt>Minter</dt><dd>On BNB Chain: checks signatures, creates and destroys wrapped tokens</dd>
+      <dt>Vault</dt><dd>The safe on BNB Chain, for tokens from there, such as USDC</dd>
+    </dl>
+  </details>
+  <footer>Use the open bridge at <a href="https://svmapp.com">svmapp.com</a>. Read more at <a href="https://docs.svmapp.com">docs.svmapp.com</a> and <a href="https://github.com/blazeapps007/evm-bridge">github.com/blazeapps007/evm-bridge</a>. Validator weights were read from Steem on 26 December 2026. Minimums, times and the messenger fee of the BNB bridge come from tests and the launch rehearsal, so they will differ.</footer>
+</div></section>
 </main>
-<nav aria-label="Slides"><button id="prev" aria-label="Back"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11.5 3 5.5 9l6 6"/></svg></button><span id="count"></span><button id="next" aria-label="Next"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6.5 3 6 6-6 6"/></svg></button></nav>
 
 <script>
-/* ---------- drawing ---------- */
-// A cable-stayed bridge from x1 to x2 at height y. A planned one is dashed.
-function bridge(x1, x2, y, top, bottom, color, planned){
-  const m=(x1+x2)/2, half=(x2-x1)/2, dash=planned?'stroke-dasharray="14 10"':'';
-  let s='';
-  for(let i=1;i<=6;i++) for(const d of [-1,1])
-    s+=`<path d="M${m} ${top+70-i*10}L${m+d*half*i/6.4} ${y}" stroke-width="${planned?2.5:3}" ${planned?'stroke-dasharray="7 7"':''}/>`;
-  return `<g stroke="${color}" fill="none">${s}<path d="M${m} ${top}V${bottom}" stroke-width="${planned?7:16}" ${dash}/><path d="M${x1} ${y+7}H${x2}" stroke-width="${planned?7:14}" ${dash}/></g>`;
-}
-const text=(x,y,size,t,fill,anchor='middle')=>`<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" text-anchor="${anchor}">${t}</text>`;
-
-document.getElementById('cover').innerHTML=(()=>{
-  const y=300, W='#fff', Y='#f0b90b', C='#171fc9', I='#0d1140';
-  const shore=(x,w,n,f,t)=>`<rect x="${x}" y="${y}" width="${w}" height="200" fill="${f}"/>${text(x+w/2,y+100,54,n,t)}`;
-  const plate=(x,t,f,c,w)=>`<rect x="${x-w/2}" y="${y+66}" width="${w}" height="58" rx="6" fill="${f}"/>${text(x,y+105,32,t,c)}`;
-  return bridge(300,650,y,20,500,W,false)+bridge(950,1300,y,20,500,Y,true)
-    +shore(0,300,'Steem',W,C)+shore(650,300,'SteemVM',W,C)+shore(1300,300,'BNB Chain',Y,I)
-    +plate(475,'Open',W,C,130)+plate(1125,'Pending approval',Y,I,262);
-})();
-
-const FLOWS={
-  // a = the original coin on the left, b = its copy on the right, m = the message's place
-  idea:{left:['Home chain','You','Safe'],right:['Other chain','You'],gate:'Validators sign',
-    a:'100',b:'100',ua:'Coin',ub:'Copy',steps:[
-    {a:'you',b:0,m:0,g:0},{a:'safe',b:0,m:0,g:0},{a:'safe',b:0,m:'gate',g:0},{a:'safe',b:1,m:'right',g:1},{a:'you',b:0,m:0,g:0}]},
-  in:{left:['Steem','You','svm.bank'],right:['SteemVM','You'],gate:'Two thirds must agree',a:'100',b:'99.75',ua:'STEEM',ub:'STEEM',steps:[
-    {a:'you',b:0,m:0,g:0},{a:'safe',b:0,m:0,g:0},{a:'safe',b:0,m:'gate',g:0},{a:'safe',b:0,m:'right',g:1},{a:'safe',b:1,m:0,g:1}]},
-  out:{left:['Steem','You','svm.bank'],right:['SteemVM','You'],gate:'75% must sign',a:'99.75',b:'100',ua:'STEEM',ub:'STEEM',steps:[
-    {a:'safe',b:1,m:0,g:0},{a:'safe',b:0,m:'right',g:0},{a:'safe',b:0,m:'gate2',g:0},{a:'safe',b:0,m:'left',g:1},{a:'you',b:0,m:0,g:1}]},
-  toBnb:{planned:1,left:['SteemVM','You','Safe'],right:['BNB Chain','You'],gate:'75% must sign',a:'1,000',b:'999',ua:'STEEM',ub:'wSTEEM',steps:[
-    {a:'you',b:0,m:0,g:0},{a:'safe',b:0,m:0,g:0},{a:'safe',b:0,m:'gate',g:0},{a:'safe',b:0,m:'right',g:1},{a:'safe',b:1,m:0,g:1}]},
-  usdcIn:{planned:1,left:['BNB Chain','You','Safe'],right:['SteemVM','You'],gate:'75% must confirm',a:'100',b:'100',ua:'USDC',ub:'wUSDC',steps:[
-    {a:'you',b:0,m:0,g:0},{a:'safe',b:0,m:0,g:0},{a:'safe',b:0,m:'gate',g:0},{a:'safe',b:0,m:'right',g:1},{a:'safe',b:1,m:0,g:1}]},
-  usdcOut:{planned:1,left:['BNB Chain','You','Safe'],right:['SteemVM','You'],gate:'75% must sign',a:'99.90',b:'100',ua:'USDC',ub:'wUSDC',steps:[
-    {a:'safe',b:1,m:0,g:0},{a:'safe',b:0,m:'right',g:0},{a:'safe',b:0,m:'gate2',g:0},{a:'safe',b:0,m:'left',g:1},{a:'you',b:0,m:0,g:1}]},
-  fromBnb:{planned:1,left:['SteemVM','You','Safe'],right:['BNB Chain','You'],gate:'75% must confirm',a:'999',b:'999',ua:'STEEM',ub:'wSTEEM',steps:[
-    {a:'safe',b:1,m:0,g:0},{a:'safe',b:0,m:'right',g:0},{a:'safe',b:0,m:'gate2',g:0},{a:'safe',b:0,m:'left',g:1},{a:'you',b:0,m:0,g:1}]}
-};
-const X={you:110,safe:290}, M={left:450,gate:716,gate2:884,right:1150}, Y0=262;
-function draw(f){
-  const L='var(--line)', B='var(--band)';
-  const coin=(c,x,amt,unit)=>`<g class="coin ${c}" style="transform:translate(${x}px,${Y0-52}px)"><g class="in"><circle r="46" fill="${L}"/>${text(0,9,amt.length>4?29:32,amt,B)}${text(0,-76,25,unit,L)}</g></g>`;
-  const you=x=>`<circle cx="${x}" cy="${Y0-52}" r="54" fill="none" stroke="${L}" stroke-width="3" stroke-dasharray="4 8" stroke-linecap="round" opacity=".75"/>`;
-  const safe=x=>`<rect x="${x-60}" y="${Y0-112}" width="120" height="112" rx="10" fill="none" stroke="${L}" stroke-width="7"/>`;
-  return `<svg class="scene" viewBox="0 0 1600 420" role="img" aria-label="${f.left[0]} on the left, ${f.right[0]} on the right, with a bridge and a gate between them.">
-    ${bridge(400,1200,Y0,14,420,L,f.planned)}
-    <rect x="0" y="${Y0}" width="400" height="158" fill="${L}"/><rect x="1200" y="${Y0}" width="400" height="158" fill="${L}"/>
-    ${you(110)}${safe(290)}${you(1400)}
-    ${text(110,Y0+40,28,f.left[1],B)}${text(290,Y0+40,28,f.left[2],B)}${text(1400,Y0+40,28,f.right[1],B)}
-    ${text(200,Y0+112,52,f.left[0],B)}${text(1400,Y0+112,52,f.right[0],B)}
-    <g class="gate"><rect x="787" y="${Y0-98}" width="26" height="98" fill="${B}" stroke="${L}" stroke-width="5"/>${[0,1,2].map(i=>`<path d="M790 ${Y0-20-i*30}l20-16" stroke="${L}" stroke-width="7"/>`).join('')}</g>
-    <rect x="650" y="${Y0+56}" width="300" height="56" rx="6" fill="${L}"/>${text(800,Y0+94,29,f.gate,B)}
-    <g class="msg"><rect x="-36" y="-50" width="72" height="50" rx="5" fill="${L}" stroke="${B}" stroke-width="5"/><path d="M-33-46 0-20 33-46" fill="none" stroke="${B}" stroke-width="5"/></g>
-    ${coin('a',X.you,f.a,f.ua)}${coin('b',1400,f.b,f.ub)}</svg>`;
-}
-function setStep(slide,n){
-  const f=FLOWS[slide.dataset.flow], s=f.steps[n], q=c=>slide.querySelector(c);
-  slide.step=n;
-  q('.coin.a').style.transform=`translate(${X[s.a]}px,${Y0-52}px)`;
-  q('.coin.b .in').style.transform=s.b?'scale(1)':'scale(0)';
-  const back=/^(left|gate2)$/.test(s.m), start=f.steps[0].b?M.right:M.left;
-  const m=q('.msg'); m.style.opacity=s.m?1:0;
-  if(s.m) m.style.transform=`translate(${M[s.m]}px,${Y0}px)`;
-  else m.style.transform=`translate(${n>2?(f.steps[0].b?M.left:M.right):start}px,${Y0}px)`;
-  q('.gate').style.transform=s.g?'translateY(-120px)':'none';
-  const ol=q('.steps'); ol.classList.toggle('live',n>0);
-  [...ol.children].forEach((li,i)=>{li.classList.toggle('now',i===n-1);li.classList.toggle('done',i<n);
-    n&&i===n-1?li.firstElementChild.setAttribute('aria-current','step'):li.firstElementChild.removeAttribute('aria-current')});
-}
-document.querySelectorAll('.flow').forEach(sl=>{
-  sl.querySelector('.wrap').innerHTML=draw(FLOWS[sl.dataset.flow]); setStep(sl,0);
-  sl.querySelectorAll('.steps button').forEach((b,i)=>b.onclick=()=>setStep(sl,i+1));
-});
-
-/* svm.bank's real weights on Steem, 26 December 2026 */
+const $=id=>document.getElementById(id);
+/* svm.bank's real signing weights on Steem, 26 December 2026 */
 const W=[['rme-validator',2394],['steem-agora',2244],['blaze.apps',1147],['steem-space',1124],['upex',888],['xpilar.witness',888],['svm-deployer',518],['yasu',378],['cur8.svm',170],['h4lab.svm',111],['ayogom.wallet',46],['dhaka.svm',46],['svm.bangla.wit',46]];
 const pct=n=>(n/100).toFixed(2)+'%';
-document.getElementById('bar').innerHTML=W.map(([n,w],i)=>`<span style="flex:${w}" class="${i>5?'rest':''}" title="${n} ${pct(w)}">${i<4?`<i>${pct(w)}</i>${n}`:i<6?`<i>${(w/100).toFixed(1)}%</i>${n.split('.')[0]}`:''}</span>`).join('');
-document.getElementById('others').textContent='The others: '+W.slice(6).map(([n,w])=>`${n} ${pct(w)}`).join(', ')+'. Read from Steem on 26 December 2026.';
+const sumOf=set=>[...set].reduce((t,i)=>t+W[i][1],0);
 
-/* ---------- moving through the slides ---------- */
-const slides=[...document.querySelectorAll('.slide')]; let at=0;
-function show(i,step=0){
-  at=Math.max(0,Math.min(slides.length-1,i));
-  slides.forEach((s,k)=>s.classList.toggle('on',k===at));
-  const s=slides[at]; if(s.dataset.flow) setStep(s,step);
-  history.replaceState(null,'','#'+(at+1)); mark();
+/* ---------- the bridges ---------- */
+const TOK={steem:{STEEM:100,SBD:100},bnb:{STEEM:1000,SBD:100,SHERPA:100000,USDC:100}};
+const MIN={STEEM:[120.86,1],SBD:[12.84,.1],SHERPA:[30215,100]};     // to BNB Chain, back
+let R={bridge:'steem',tok:'STEEM',rev:0}, off=new Set(), what='', run=null;
+const ends=()=>{const e=R.bridge==='steem'?['Steem','SteemVM']:['SteemVM','BNB Chain'];return R.rev?e.slice().reverse():e};
+// the chain where the original lives: 0 = left, 1 = right
+const home=()=>R.tok==='USDC'?1:0;
+const leaving=()=>home()===R.rev;                                  // true: original is locked, copy is created
+const need=()=>R.bridge==='steem'&&!R.rev?6667:7500;
+const name=copy=>R.bridge==='bnb'&&copy?'w'+R.tok:R.tok;
+const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:R.bridge==='steem'?3:4,minimumFractionDigits:n%1?2:0});
+function calc(){
+  const v=parseFloat($('amt').value.replace(/,/g,'')), ok=/^[\d,]*\.?\d*$/.test($('amt').value.trim())&&v>0;
+  const unit=R.bridge==='steem'?1e3:1e4, a=ok?Math.floor(v*unit+1e-6):0;
+  const bps=R.bridge==='steem'?25:R.rev?0:10, f=R.bridge==='steem'?Math.floor(a*bps/1e4):a*bps/1e4;
+  return {ok:ok&&a>0,amt:a/unit,fee:f/unit,get:(a-f)/unit};
 }
-function mark(){
-  document.getElementById('count').textContent=`${at+1} / ${slides.length}`;
-  document.getElementById('prev').disabled=at===0&&!slides[0].step;
-  document.getElementById('next').disabled=at===slides.length-1;
+
+/* ---------- the story of one transfer ---------- */
+// where: a = original (you | safe), b = copy there, m = message (home|gateH|gateO|other), g = gate open
+function story(){
+  const c=calc(), [from,to]=ends(), L=leaving(), sN=name(!L), gN=name(L), S=`${fmt(c.amt)} ${sN}`, G=`${fmt(c.get)} ${gN}`, F=`${fmt(c.fee)} ${R.tok}`;
+  const st={
+    start:L?{a:'you',b:0}:{a:'safe',b:1}, sent:L?{a:'safe',b:0}:{a:'safe',b:0,m:'other'},
+    gate:L?{a:'safe',b:0,m:'gateH'}:{a:'safe',b:0,m:'gateO'}, pass:L?{a:'safe',b:0,m:'other',g:1}:{a:'safe',b:0,m:'home',g:1},
+    done:L?{a:'safe',b:1,g:1,end:1}:{a:'you',b:0,g:1,end:1}};
+  const out=[{h:'Press Send and follow the coins',p:(R.tok==='USDC'?'USDC isn’t on the bridge’s list yet. The validators would have to vote for it first. ':R.bridge==='bnb'?'This bridge isn’t open yet, but you can see how it will work. ':'')+'This is only a model. It needs no wallet and moves nothing real.',s:st.start}];
+  const add=(h,p,s,x)=>out.push({h,p,s,...x});
+  if(!c.ok){add('Type an amount first','For example 100.',st.start);return out}
+  if(R.bridge==='bnb'&&MIN[R.tok]&&c.amt<MIN[R.tok][R.rev]){
+    add('The bridge refuses this transfer',R.rev?`It’s too small. The least you can return is ${fmt(MIN[R.tok][1])} ${sN}.`:`It’s too small. A transfer to BNB Chain must be worth $5. In the launch rehearsal, that was ${fmt(MIN[R.tok][0])} ${R.tok}.`,st.start);return out}
+  const steem=R.bridge==='steem', usdc=R.tok==='USDC', toBnb=!steem&&!R.rev;
+
+  // 1. sending
+  if(steem&&!R.rev) add(`You send ${S} to svm.bank`,what==='memo'?'That’s the bridge’s account on Steem. But you forget to put your SteemVM address into the memo.':'That’s the bridge’s account on Steem. Your SteemVM address goes into the memo.',st.sent);
+  else if(steem) add(`You send ${S} back`,`You name a Steem account${what==='typo'?', but with a typing mistake':''}. SteemVM destroys ${fmt(c.get)} and gives the fee of ${fmt(c.fee)} to stakers.`,st.sent);
+  else if(toBnb&&!usdc) add(`You lock ${S}`,'A safe on SteemVM holds them. You give your BNB address and pay the messenger on top.',st.sent);
+  else if(toBnb) add(`You send ${S} back`,`SteemVM destroys ${fmt(c.get)}, and ${fmt(c.fee)} is the bridge fee. You pay the messenger in STEEM, on top.`,st.sent);
+  else if(usdc) add(`You lock ${S}`,'You approve the amount, then deposit it into the safe on BNB Chain with your SteemVM address.',st.sent);
+  else add(`You return ${S}`,'BNB’s contract destroys them and records your SteemVM address.',st.sent);
+
+  if(what==='memo'){add(`The ${R.tok} stays in svm.bank`,'The validators can’t tell who it’s for, and the chain has no way to return it. So check the memo, and try a small amount first.',st.sent,{bad:1});return out}
+  if(what==='stop'){
+    add('The validators stop the bridge','67% of the weight can do that at once. Your transfer waits. There’s no refund and no cancel.',st.gate,{bad:1});
+    add('Later, they reopen it','75% of the weight can do that 48 hours after the stop, or 90% at once.',st.gate)}
+  if(what==='liar') add('A data provider reports something false','That doesn’t count. A second provider must say the same before a validator confirms anything.',st.gate,{bad:1});
+
+  // 2. signing
+  const T=need(), on=10000-sumOf(off);
+  if(steem&&!R.rev) add('The validators look it up on Steem','They wait about a minute, until nobody can reverse it. Then each reports what it saw. '+(on<7500&&on>=6667?`Two thirds of the stake must agree, so ${pct(on)} is still enough.`:'Two thirds of the stake must agree.'),st.gate,{sign:1});
+  else if(steem) add('The validators sign the payment','svm.bank has no key of its own. It pays only with signatures from 75% of the weight.',st.gate,{sign:1});
+  else if(toBnb) add('The validators sign','Each reads the transfer from its own node. 75% of the weight must sign.',st.gate,{sign:1});
+  else add('The validators check BNB Chain','They wait until the block is final and ask two data providers. 75% of the weight must confirm.',st.gate,{sign:1});
+  if(on<6667){add('SteemVM itself stops',`Only ${pct(on)} of the weight is online, and the chain needs more than two thirds to make blocks. Everything waits until enough validators are back.`,st.gate,{bad:1});return out}
+  if(on<T){
+    if(steem){add('Too few signed, so nothing is paid',`${pct(on)} of the weight is online, and svm.bank needs 75%. The payment waits.`,st.gate,{bad:1});
+      add(`After about 3.5 days, ${fmt(c.get)} ${R.tok} come back`,'SteemVM returns them to you by itself. Only the fee is gone.',{a:'safe',b:1,label:c.get})}
+    else add('Too few signed, so it waits',`${pct(on)} of the weight is online, and 75% is needed. Nothing is lost, and it arrives once they’re back. If they never return, two thirds can replace them after 28 days.`,st.gate,{bad:1});
+    return out}
+
+  // 3. delivery
+  if(toBnb){
+    if(what==='idle') add('The first messenger is offline','Each messenger has a turn of 20 seconds. Then it’s the next one’s turn.',{...st.gate,g:1},{bad:1});
+    add(what==='idle'?'The next messenger takes over':'A messenger carries the signatures','It’s one of the validators, and it pays the gas on BNB Chain. It can’t change the amount or the recipient.',st.pass)}
+  const G2=`${G} arrive on ${to}`;
+  if(steem&&!R.rev) add(G2,c.fee?`The chain creates them for you. The fee of ${F} goes to everyone who stakes.`:'The chain creates them for you. The amount is so small that there’s no fee.',st.done);
+  else if(steem) what==='typo'?add(`Somebody else gets ${G}`,'SteemVM doesn’t check the name. If that account exists, the payment is final and nobody can undo it.',st.done,{bad:1}):add(G2,'They come with your own memo, so you can also pay to an exchange.',st.done);
+  else if(toBnb) add(G2,usdc?'The safe on BNB Chain releases them after checking every signature again.':'BNB’s contract checks every signature again before it creates them.',st.done);
+  else add(G2,usdc?'SteemVM creates them for you, without a bridge fee. Keep a little STEEM there to pay for gas.':'The safe sends them to you. There’s nothing to claim and no bridge fee.',st.done);
+  return out;
 }
-function next(){const s=slides[at]; if(s.dataset.flow&&s.step<4) setStep(s,s.step+1); else if(at<slides.length-1) show(at+1)}
-function prev(){const s=slides[at]; if(s.step>0) setStep(s,s.step-1); else if(at>0) show(at-1,4)}
-document.getElementById('next').onclick=next; document.getElementById('prev').onclick=prev;
-addEventListener('keydown',e=>{
-  if(!document.body.classList.contains('stage')||e.ctrlKey||e.metaKey||e.altKey) return;
-  if(e.key===' '&&e.target.closest('button,a')) return;
-  const go={ArrowRight:next,PageDown:next,' ':next,ArrowLeft:prev,PageUp:prev,Home:()=>show(0),End:()=>show(slides.length-1),
-    f:()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}[e.key.length>1?e.key:e.key.toLowerCase()];
-  if(go){e.preventDefault();go()}
-});
-// #4 opens slide 4, #4.2 opens it at its second step
-function fromHash(){const [i,n]=location.hash.slice(1).split('.'); show((+i||1)-1,Math.min(4,+n||0))}
-function fit(){
-  document.body.classList.toggle('stage',innerWidth>=900||innerWidth>innerHeight);
-  document.documentElement.style.setProperty('--k',Math.min(innerWidth/1600,innerHeight/900));
+
+/* ---------- drawing ---------- */
+const small=matchMedia('(max-width:900px)');
+const G=()=>small.matches?{w:720,h:400,land:245,you:62,safe:184,other:122,end:276,gate:304,r:42,name:42,lab:25,plate:236,y:244}
+                         :{w:1600,h:400,land:400,you:110,safe:290,other:200,end:450,gate:716,r:46,name:52,lab:28,plate:300,y:250};
+const text=(x,y,s,t,f)=>`<text x="${x}" y="${y}" font-size="${s}" fill="${f}" text-anchor="middle">${t}</text>`;
+let geo, plate='';
+function draw(){
+  const g=geo=G(), Lc='var(--line)', B='var(--band)', y=g.y, m=g.w/2, plan=R.bridge==='bnb', h=home();
+  const X=x=>h?g.w-x:x, O=x=>h?x:g.w-x, L=ends(); const names=R.rev?L.slice().reverse():L;
+  let cable='';const half=m-g.land;
+  for(let i=1;i<=6;i++)for(const d of[-1,1])cable+=`<path d="M${m} ${84-i*10}L${m+d*half*i/6.4} ${y}" stroke-width="3" ${plan?'stroke-dasharray="7 7"':''}/>`;
+  const dash=plan?'stroke-dasharray="14 10"':'', you=x=>`<circle cx="${x}" cy="${y-52}" r="${g.r+8}" fill="none" stroke="${Lc}" stroke-width="3" stroke-dasharray="4 8" stroke-linecap="round" opacity=".75"/>`;
+  const land=(x,n)=>`<rect x="${x}" y="${y}" width="3000" height="400" fill="${Lc}"/>`;
+  const coin=(c,unit)=>`<g class="coin ${c}"><g class="pop"><circle r="${g.r}" fill="${Lc}"/><text class="n" y="9" text-anchor="middle" fill="${B}"></text>${text(0,-g.r-24,g.lab-3,unit,Lc)}</g></g>`;
+  const verb=plate=R.bridge==='steem'?(R.rev?'75% must sign':'Two thirds must agree'):R.rev?'75% must confirm':'75% must sign';
+  $('stage').innerHTML=`<svg class="scene" viewBox="0 0 ${g.w} ${g.h}" role="img" aria-label="${names[0]} on the left and ${names[1]} on the right, joined by a bridge with a gate in the middle.">
+   <g stroke="${Lc}" fill="none">${cable}<path d="M${m} 14V${g.h+80}" stroke-width="${plan?7:16}" ${dash}/><path d="M${g.land} ${y+7}H${g.w-g.land}" stroke-width="${plan?7:14}" ${dash}/></g>
+   ${land(g.land-3000)}${land(g.w-g.land)}
+   ${you(X(g.you))}${you(O(g.other))}<rect x="${X(g.safe)-g.r-13}" y="${y-112}" width="${2*g.r+26}" height="112" rx="10" fill="none" stroke="${Lc}" stroke-width="7"/>
+   ${text(X(g.you),y+38,g.lab,'You',B)}${text(X(g.safe),y+38,g.lab,R.bridge==='steem'?'svm.bank':'Safe',B)}${text(O(g.other),y+38,g.lab,'You',B)}
+   ${text(g.land/2,y+106,g.name,names[0],B)}${text(g.w-g.land/2,y+106,g.name,names[1],B)}
+   <g class="gate"><rect x="${m-13}" y="${y-98}" width="26" height="98" fill="${B}" stroke="${Lc}" stroke-width="5"/>${[0,1,2].map(i=>`<path d="M${m-10} ${y-20-i*30}l20-16" stroke="${Lc}" stroke-width="7"/>`).join('')}</g>
+   <rect x="${m-g.plate/2}" y="${y+52}" width="${g.plate}" height="54" rx="6" fill="${Lc}"/>${text(m,y+88,g.lab-1,verb,B).replace('<text','<text id="plate"')}
+   <g class="msg"><rect x="-34" y="-48" width="68" height="48" rx="5" fill="${Lc}" stroke="${B}" stroke-width="5"/><path d="M-31-44 0-19 31-44" fill="none" stroke="${B}" stroke-width="5"/></g>
+   ${coin('a',name(0))}${coin('b',name(1))}</svg>`;
 }
-addEventListener('resize',fit); addEventListener('hashchange',()=>fromHash());
-fit(); fromHash();
+function label(sel,n){
+  const t=$('stage').querySelector(sel+' .n'); let s=fmt(n);
+  if(s.length>7) s=n.toLocaleString('en-US',{notation:'compact',maximumFractionDigits:1});
+  t.textContent=s; t.setAttribute('font-size',s.length>6?21:s.length>4?26:32);
+}
+function pose(s){
+  const g=geo,h=home(),X=x=>h?g.w-x:x,O=x=>h?x:g.w-x,q=c=>$('stage').querySelector(c),y=g.y-52,c=calc();
+  // the original is what you send, or what you get back
+  label('.a',leaving()?c.amt:c.get); label('.b',s.label??(leaving()?c.get:c.amt));
+  q('.scene').classList.toggle('last',!!s.end);
+  q('.a').style.transform=`translate(${X(g[s.a])}px,${y}px)`;
+  q('.b').style.transform=`translate(${O(g.other)}px,${y}px)`;
+  q('.b .pop').style.transform=s.b?'scale(1)':'scale(0)';
+  const at={home:X(g.end),gateH:X(g.gate),gateO:O(g.gate),other:O(g.end)};
+  const m=q('.msg'); m.style.opacity=s.m?1:0;
+  m.style.transform=`translate(${at[s.m]??(s.end?(leaving()?at.other:at.home):(leaving()?at.home:at.other))}px,${g.y}px)`;
+  gate(s.g);
+}
+const gate=o=>$('stage').querySelector('.gate').style.transform=o?'translateY(-116px)':'none';
+
+/* ---------- running it ---------- */
+let steps=[], at=0, playing=false, timer=0, signed=new Set(), order=[];
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+function shuffle(){order=W.map((_,i)=>i);for(let i=order.length-1;i;i--){const j=Math.random()*(i+1)|0;[order[i],order[j]]=[order[j],order[i]]}}
+function signers(){const s=[];let t=0;for(const i of order){if(off.has(i))continue;if(t>=need())break;s.push(i);t+=W[i][1]}return s}
+function go(n,play){
+  clearTimeout(timer); at=Math.max(0,Math.min(steps.length-1,n)); playing=!!play&&at<steps.length-1;
+  const s=steps[at], k=steps.findIndex(x=>x.sign);
+  $('sayh').textContent=s.h; $('sayp').textContent=s.p; pose(s.s);
+  $('back').disabled=at===0; $('fwd').disabled=at===steps.length-1&&at>0;
+  $('play').textContent=playing?'Pause':at&&at===steps.length-1?'Again':at?'Continue':'Start';
+  $('count').textContent=at?`${at} of ${steps.length-1}`:'';
+  signed=new Set(k>0&&at>k?signers():[]);
+  if(s.sign) sign(signers(),0); else {paint(); if(playing) timer=setTimeout(()=>go(at+1,true),Math.max(2600,(s.h+s.p).length*32))}
+}
+function sign(list,i){
+  if(calm.matches) i=(list.forEach(x=>signed.add(x)),list.length);
+  if(i<list.length){signed.add(list[i]);paint();timer=setTimeout(()=>sign(list,i+1),i?230:900);return}
+  paint(); if(sumOf(signed)>=need()) gate(1);
+  if(playing) timer=setTimeout(()=>go(at+1,true),2400);
+}
+function paint(){
+  const t=sumOf(signed), T=need(), o=sumOf(off);
+  $('fill').style.width=t/100+'%'; $('mark').style.left=T/100+'%';
+  const did=(R.bridge==='bnb')===!!R.rev?'confirmed':'signed';
+  $('plate').textContent=t?`${pct(t)} ${did}`:plate;
+  $('mtitle').textContent=t?`${pct(t)} ${did}. ${t>=T?'That’s enough':T===7500?'75% needed':'Two thirds needed'}`:`The 13 validators, with ${T===7500?'75%':'two thirds'} needed`;
+  $('mnote').innerHTML=o?`${pct(o)} switched off. <button id="allon" style="text-decoration:underline;padding:0">Switch all on</button>`:'Click a validator to switch it off.';
+  if(o) $('allon').onclick=()=>{off.clear();changed()};
+  [...$('vals').children].forEach((b,i)=>{b.className=off.has(i)?'off':signed.has(i)?'on':'';b.setAttribute('aria-pressed',!off.has(i))});
+}
+// a validator was switched on or off
+function changed(){
+  if(what==='nine') what='';
+  const k=steps.findIndex(x=>x.sign), was=at; steps=story(); ifs();
+  k>0&&was>=k?go(steps.findIndex(x=>x.sign),true):go(was,playing);
+}
+function start(w=''){
+  if(w==='nine') off=new Set(W.map((_,i)=>i).slice(4)); else if(what==='nine') off.clear();
+  what=w; shuffle(); steps=story(); ifs(); go(0); timer=setTimeout(()=>go(1,true),calm.matches?0:350);
+}
+
+/* ---------- controls ---------- */
+function bill(){
+  const c=calc(), L=leaving(), steem=R.bridge==='steem', row=(a,b,k='')=>`<div class="${k}"><dt>${a}</dt><dd>${b}</dd></div>`;
+  let h=row('You send',`${fmt(c.amt)} ${name(!L)}`);
+  if(steem) h+=row('Bridge fee, 0.25%, all to stakers',`${fmt(c.fee)} ${R.tok}`);
+  else if(R.rev) h+=row('Bridge fee','None')+row('Gas on BNB Chain','You pay it in BNB');
+  else h+=row('Bridge fee, 0.10%',`${fmt(c.fee)} ${name(!L)}`)
+    +`<div class="share"><dt>Who gets it</dt><dd><span style="flex:25"><b>${fmt(c.fee/4)}</b>treasury</span><span style="flex:25"><b>${fmt(c.fee/4)}</b>validators</span><span style="flex:50"><b>${fmt(c.fee/2)}</b>the messenger</span></dd></div>`
+    +row('Messenger fee, on top','About 0.22 STEEM');
+  h+=row('You get',`${fmt(c.get)} ${name(L)}`,'get');
+  h+=row('Usual time',steem?(R.rev?'A few minutes':'1 to 2 minutes'):R.rev?'10 to 30 seconds in tests':'6 to 16 seconds in the rehearsal');
+  $('bill').innerHTML=h;
+}
+function ifs(){
+  const o=[]; if(R.bridge==='steem') o.push(R.rev?['typo','you mistype the account?']:['memo','you forget the memo?']);
+  else o.push(R.rev?['liar','a data provider lies?']:['idle','the messenger is offline?'],['stop','the bridge is stopped?']);
+  o.push(['nine','nine validators go offline?']);
+  $('ifs').innerHTML='<h3>What if</h3>'+o.map(([k,t])=>`<button data-if="${k}" aria-pressed="${what===k}">${t}</button>`).join('');
+  $('ifs').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.if;start(k);$('ifs').querySelector(`[data-if=${k}]`).focus({preventScroll:true})});
+}
+function route(keep){
+  if(!(R.tok in TOK[R.bridge])) R.tok='STEEM';
+  if(!keep) $('amt').value=fmt(TOK[R.bridge][R.tok]);
+  if(what==='nine') off.clear(); what='';
+  $('sim').className=R.bridge;
+  document.querySelectorAll('[data-bridge]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bridge===R.bridge));
+  $('tokens').innerHTML=Object.keys(TOK[R.bridge]).map(t=>`<button type="button" data-t="${t}" aria-pressed="${t===R.tok}">${label2(t)}</button>`).join('');
+  $('tokens').querySelectorAll('button').forEach(b=>b.onclick=()=>{R.tok=b.dataset.t;route();$('tokens').querySelector(`[data-t=${b.dataset.t}]`).focus()});
+  const [f,t]=ends(); $('way').textContent=`from ${f} to ${t}`;
+  history.replaceState(null,'','#'+`${R.tok}-${f}-to-${t}`.toLowerCase().replace(/ /g,'-'));
+  shuffle(); steps=story(); draw(); bill(); ifs(); go(0);
+}
+// what the token is called on the side you send from
+const leavingOf=t=>(t==='USDC'?1:0)===R.rev, label2=t=>R.bridge==='bnb'&&!leavingOf(t)?'w'+t:t;
+
+document.querySelectorAll('[data-bridge]').forEach(b=>b.onclick=()=>{R={bridge:b.dataset.bridge,tok:R.tok,rev:0};route()});
+$('turn').onclick=()=>{R.rev=1-R.rev;route()};
+$('form').onsubmit=e=>{e.preventDefault();start()};
+$('amt').oninput=()=>{what='';steps=story();bill();ifs();go(0)};
+$('back').onclick=()=>go(at-1); $('fwd').onclick=()=>go(at+1);
+$('play').onclick=()=>{if(playing){clearTimeout(timer);playing=false;$('play').textContent='Continue';return}
+  at===0||at===steps.length-1?start(what):go(at+1,true)};
+addEventListener('keydown',e=>{if(e.target.id==='amt'||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='ArrowRight'&&at<steps.length-1){e.preventDefault();go(at+1)}
+  if(e.key==='ArrowLeft'&&at){e.preventDefault();go(at-1)}});
+const chip=([n,w])=>`<button>${n}<small>${pct(w)}</small></button>`;
+$('vals').innerHTML=W.map(chip).join('');
+[...$('vals').children].forEach((b,i)=>b.onclick=()=>{off.has(i)?off.delete(i):off.add(i);changed()});
+small.onchange=()=>{draw();pose(steps[at].s)};
+
+/* ---------- power of a group ---------- */
+const CAN=[[2501,'Over 25%','Block payments, by not signing','At once'],
+ [6667,'66.67%','Credit a deposit from Steem','At once'],
+ [6667,'66.67%','Replace the signers on BNB Chain','After 28 days'],
+ [6700,'67%','Stop the BNB bridge','At once'],
+ [7500,'75%','Pay out from svm.bank or the BNB bridge','At once'],
+ [7500,'75%','Change the contracts, or raise a limit','After 48 hours'],
+ [9000,'90%','Reopen a stopped bridge without waiting','At once']];
+let team=new Set([0,1,2,3]);
+$('group').innerHTML=W.map(chip).join('');
+function power(){
+  const t=sumOf(team);
+  [...$('group').children].forEach((b,i)=>{b.className=team.has(i)?'on':'';b.setAttribute('aria-pressed',team.has(i))});
+  $('sum').textContent=pct(t);
+  $('verdict').textContent=!t?'Pick at least one validator.':t<2501?'They can’t do anything alone, not even block a payment.':t<6667?'They can block payments, but they can’t make any.':t<6700?'They can credit deposits from Steem, but they can’t pay anything out.':t<7500?'They can stop the BNB bridge, but they can’t pay anything out.':t<9000?'They control both bridges. This is the group that users have to trust.':'They can do everything, and at once where the rules allow it.';
+  $('can').innerHTML=CAN.map(([n,p,x,w])=>`<li class="${t>=n?'yes':''}"><b>${p}</b><span>${x}</span><em>${t>=n?w:`${pct(n-t)} short`}</em></li>`).join('');
+}
+[...$('group').children].forEach((b,i)=>b.onclick=()=>{team.has(i)?team.delete(i):team.add(i);power()});
+document.querySelectorAll('.sets button').forEach(b=>b.onclick=()=>{team=new Set(W.map((_,i)=>i).slice(0,+b.dataset.n));power()});
+power();
+
+function fromHash(){
+  const m=location.hash.slice(1).match(/^(steem|sbd|sherpa|usdc)-(steem|steemvm|bnb-chain)-to-(steem|steemvm|bnb-chain)$/);
+  if(m){const b=m[2]==='bnb-chain'||m[3]==='bnb-chain'?'bnb':'steem';R={bridge:b,tok:m[1].toUpperCase(),rev:+(b==='bnb'?m[2]==='bnb-chain':m[2]==='steemvm')}}
+  route();
+}
+addEventListener('hashchange',fromHash); fromHash();
 </script>
 </body>
 </html>
