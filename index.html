@@ -104,6 +104,11 @@ tbody th{font-weight:600}
 .compare td,.compare th{padding:9.5px 28px 9.5px 0;font-size:25.5px;line-height:1.28}
 .compare col:first-child{width:19.5%} .compare col:nth-child(2){width:39%}
 .compare .c1{color:var(--cobalt)}
+.rules col:first-child{width:17%} .rules col:nth-child(2){width:39%}
+.risks col:first-child{width:40%} .risks td,.risks th{padding-top:14px;padding-bottom:14px}
+.parts td,.parts th{font-size:26px;padding:11px 20px 11px 0} .parts tbody th{width:7.2em;padding-left:14px} .parts thead th:first-child{padding-left:14px}
+.parts.wide td,.parts.wide th{padding-top:15px;padding-bottom:15px} .parts.wide tbody th{width:5em}
+.holds th,.holds td{background:var(--sign)}
 .compare thead th{font-size:32px;padding-bottom:12px}
 .tag{display:inline-block;border-radius:5px;padding:3px 12px 5px;font-weight:600;color:#fff;background:var(--cobalt)}
 .tag.p{background:var(--sign);color:var(--ink)}
@@ -141,7 +146,7 @@ nav span{min-width:58px;text-align:center}
   body:not(.stage) .weights .bar span{font-size:0;padding:0}
   body:not(.stage) .weights .bar span i{font-size:15px;padding:8px 0 0 5px} body:not(.stage) .weights .mark b{font-size:16px}
   body:not(.stage) .fee{flex-direction:column;height:auto} body:not(.stage) .fee div{flex:none!important}
-  body:not(.stage) .tablewrap{overflow-x:auto} body:not(.stage) .tablewrap table{min-width:560px} body:not(.stage) .split{grid-template-columns:minmax(0,1fr)!important}
+  body:not(.stage) .tablewrap{overflow-x:auto} body:not(.stage) .tablewrap table{min-width:560px} body:not(.stage) .tablewrap :is(.parts,.risks){min-width:0} body:not(.stage) .parts :is(th,td){font-size:18px} body:not(.stage) .parts tbody th{width:5.6em} body:not(.stage) .pad>:is(p,.small){margin-top:20px!important} body:not(.stage) .split{grid-template-columns:minmax(0,1fr)!important}
 }
 @media (prefers-reduced-motion:reduce){.coin,.msg,.gate,.coin .in{transition:none}}
 @page{size:1600px 900px;margin:0}
@@ -233,16 +238,33 @@ nav span{min-width:58px;text-align:center}
   </div>
 </section>
 
+<section class="slide open paper">
+  <div class="pad">
+    <div class="top"><h2>The Steem bridge in detail</h2><span class="sign">Steem ↔ SteemVM: open</span></div>
+    <div class="tablewrap" style="margin-top:34px"><table class="compare rules"><colgroup><col><col><col></colgroup>
+      <thead><tr><td></td><th>From Steem</th><th>Back to Steem</th></tr></thead>
+      <tbody>
+        <tr><th>How you start</th><td>Send STEEM or SBD to svm.bank from any Steem wallet</td><td>Bridge out on SteemVM and name a Steem account. A smart contract can do this with STEEM only</td></tr>
+        <tr><th>Memo</th><td>Your 0x… or steem1… address. Both lead to the same account</td><td>Your choice, up to 256 bytes. It arrives unchanged</td></tr>
+        <tr><th>Fee</th><td>0.25%, rounded down. Under 0.4 STEEM or SBD it’s zero</td><td>The same, plus a little gas in STEEM</td></tr>
+        <tr><th>Limits</th><td>No minimum and no maximum</td><td>None per transfer. In total, no more can leave than came in</td></tr>
+        <tr><th>Who must agree</th><td>Two thirds of the stake</td><td>75% to pay, then two thirds confirm the payment</td></tr>
+        <tr><th>If they don’t agree</th><td>The deposit expires after about 3.5 days. Validators can report it again</td><td>You get the amount back after about 3.5 days, without the fee</td></tr>
+        <tr><th>If you mistype</th><td>The coins stay in svm.bank or go to a stranger’s address. Nobody can undo it</td><td>SteemVM doesn’t check that the Steem account exists, so check the name yourself</td></tr>
+      </tbody></table></div>
+  </div>
+</section>
+
 <section class="slide pending full">
   <div class="pad">
     <div class="top"><h2 class="big">The bridge to BNB Chain<br>is built, but not open</h2><span class="sign">SteemVM ↔ BNB Chain: pending approval</span></div>
-    <p class="lead">It will bring three tokens from SteemVM to BNB Chain and back. The validators decide when it opens, and there is no date yet.</p>
+    <p class="lead">It will open with three tokens from SteemVM. USDC from BNB Chain can follow. The validators decide on both, and there is no date yet.</p>
     <div class="split" style="margin-top:auto;align-items:end">
       <table>
-        <thead><tr><th>On SteemVM</th><th>On BNB Chain</th></tr></thead>
-        <tbody><tr><th>STEEM</th><td>wSTEEM</td></tr><tr><th>SBD</th><td>wSBD</td></tr><tr><th>SHERPA</th><td>wSHERPA</td></tr></tbody>
+        <thead><tr><th>On SteemVM</th><th>On BNB Chain</th><th>Planned</th></tr></thead>
+        <tbody><tr><th>STEEM</th><td>wSTEEM</td><td>At the start</td></tr><tr><th>SBD</th><td>wSBD</td><td>At the start</td></tr><tr><th>SHERPA</th><td>wSHERPA</td><td>At the start</td></tr><tr><td>wUSDC</td><th>USDC</th><td>Later, by vote</td></tr></tbody>
       </table>
-      <div class="warn"><p><b>Don’t buy wSTEEM, wSBD or wSHERPA today.</b> Ours don’t exist on BNB Chain yet. The official addresses will be announced when the bridge opens.</p></div>
+      <div class="warn"><p><b>Don’t buy wSTEEM, wSBD, wSHERPA or wUSDC today.</b> Ours don’t exist yet. The official addresses will be announced when the bridge opens.</p></div>
     </div>
   </div>
 </section>
@@ -269,6 +291,47 @@ nav span{min-width:58px;text-align:center}
   <p class="note"><b>You pay only BNB’s own gas.</b> In our tests, returns took 10 to 30 seconds.</p>
 </section>
 
+<section class="slide pending flow" data-flow="usdcIn">
+  <div class="band"><div class="top"><h2>USDC from BNB Chain will arrive as wUSDC</h2><span class="sign">USDC: needs its own vote</span></div><div class="wrap"></div></div>
+  <ol class="steps">
+    <li><button><h3>You deposit 100 USDC</h3><p>You approve the amount, then deposit it into the safe with your SteemVM address.</p></button></li>
+    <li><button><h3>Validators check BNB</h3><p>They wait until the block is final. Two data providers must say the same.</p></button></li>
+    <li><button><h3>75% confirm</h3><p>No messenger is needed, because the validators can read BNB Chain themselves.</p></button></li>
+    <li><button><h3>100 wUSDC arrive</h3><p>SteemVM creates them for you. There is nothing to claim.</p></button></li>
+  </ol>
+  <p class="note"><b>The bridge takes no fee in this direction.</b> You pay BNB’s gas for two transactions. To use wUSDC on SteemVM, you also need a little STEEM for gas.</p>
+</section>
+
+<section class="slide pending flow" data-flow="usdcOut">
+  <div class="band"><div class="top"><h2>Back on BNB Chain, it’s USDC again</h2><span class="sign">USDC: needs its own vote</span></div><div class="wrap"></div></div>
+  <ol class="steps">
+    <li><button><h3>You send 100 wUSDC</h3><p>To the bridge contract. SteemVM destroys 99.90, and 0.10 is the bridge fee.</p></button></li>
+    <li><button><h3>75% sign</h3><p>Each validator reads the transfer from its own node and signs it.</p></button></li>
+    <li><button><h3>A messenger carries it</h3><p>It pays the gas on BNB Chain. You pay it back in STEEM, about 0.22 in the rehearsal.</p></button></li>
+    <li><button><h3>99.90 USDC arrive</h3><p>The safe on BNB Chain releases them after checking every signature.</p></button></li>
+  </ol>
+  <p class="note"><b>Keep some STEEM for the way back.</b> Gas and the messenger fee are always paid in STEEM, not in wUSDC. As with every token, there is no refund and no cancel.</p>
+</section>
+
+<section class="slide pending paper">
+  <div class="pad">
+    <div class="top"><h2>USDC is possible, but not on the list yet</h2><span class="sign">USDC: needs its own vote</span></div>
+    <div class="split" style="grid-template-columns:1.2fr 1fr;gap:72px;align-items:start">
+      <div><h3>The way to a listing</h3>
+        <ul class="todo done"><li>The contracts can hold tokens from BNB Chain</li><li>A test token went both ways on BNB’s test network</li></ul>
+        <ul class="todo"><li>The bridge itself opens first</li><li>Validators lose stake for a false signature, and the bridge has a full audit. Our own plan asks for both first</li><li>Validators choose a minimum, and limits that are small next to their stake</li><li><b>Validators vote for USDC with 75%</b></li></ul>
+      </div>
+      <div class="warn">
+        <h3>Know which USDC this is</h3>
+        <p>Circle, the company behind USDC, doesn’t issue it on BNB Chain. The token there is Binance’s version, known as Binance-Peg USDC.</p>
+        <p style="margin-top:16px">Whoever controls its contract can create more of it and change its code. The bridge can’t prevent that.</p>
+        <p style="margin-top:16px">wUSDC would be worth only as much as the USDC in the safe.</p>
+      </div>
+    </div>
+    <p class="small" style="margin-top:auto">USDC on BNB Chain: 0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d. Read on 26 December 2026.</p>
+  </div>
+</section>
+
 <section class="slide pending paper">
   <div class="pad">
     <div class="top"><h2>Sending 1,000 STEEM to BNB Chain<br>will cost about 1.22 STEEM</h2><span class="sign">SteemVM ↔ BNB Chain: pending approval</span></div>
@@ -281,10 +344,63 @@ nav span{min-width:58px;text-align:center}
     <h3 style="font-size:34px;margin-top:44px">Messenger fee: about 0.22 STEEM</h3>
     <p style="margin-top:8px;max-width:48em">This pays for the gas on BNB Chain, plus 10%. It’s added on top, and it moves with the gas price. The amount is from the launch rehearsal.</p>
     <div class="three">
-      <div><h3>Way back</h3><p>Free, apart from BNB’s own gas.</p></div>
+      <div><h3>To SteemVM</h3><p>Free for every token, apart from BNB’s own gas.</p></div>
       <div><h3>Minimum</h3><p>$5 per transfer to BNB Chain. In the rehearsal that was about 121 STEEM.</p></div>
       <div><h3>Maximum</h3><p>None at launch. Validators can set a limit by vote.</p></div>
     </div>
+  </div>
+</section>
+
+<section class="slide pending paper">
+  <div class="pad">
+    <div class="top"><h2>Nine contracts, and only two hold tokens</h2><span class="sign">SteemVM ↔ BNB Chain: pending approval</span></div>
+    <div class="split" style="grid-template-columns:1.25fr 1fr;gap:72px;align-items:start;margin-top:36px">
+      <div class="tablewrap"><table class="parts">
+        <thead><tr><th>On SteemVM</th><th>Its job</th></tr></thead>
+        <tbody>
+          <tr><th>Hub</th><td>The entrance: transfers, signatures, confirmations</td></tr>
+          <tr class="holds"><th>Custody</th><td>The safe: locked tokens and fees</td></tr>
+          <tr><th>Sets</th><td>Who the validators are, and their weights</td></tr>
+          <tr><th>Votes</th><td>What was proposed, and which votes count</td></tr>
+          <tr><th>Tokens</th><td>Which tokens are accepted, and the minimum</td></tr>
+          <tr><th>Fees</th><td>What a transfer costs, and who is owed what</td></tr>
+          <tr><th>Rpcs</th><td>The shared list of BNB data providers</td></tr>
+        </tbody></table></div>
+      <div class="tablewrap"><table class="parts">
+        <thead><tr><th>On BNB Chain</th><th>Its job</th></tr></thead>
+        <tbody>
+          <tr><th>Minter</th><td>Checks signatures, creates and destroys wrapped tokens</td></tr>
+          <tr class="holds"><th>Vault</th><td>The safe for tokens from BNB Chain, such as USDC. Empty at the start</td></tr>
+        </tbody></table>
+        <p style="margin-top:34px"><b>Each safe checks for itself.</b> It never pays out more than is locked, whatever the other contracts say.</p>
+        <p style="margin-top:14px"><b>Each wrapped token</b> is an ordinary token contract of its own. Only the bridge can create it, and its code can never change.</p>
+      </div>
+    </div>
+    <p class="small" style="margin-top:auto">The two safes are marked in yellow. Every name in full is in the guide at github.com/blazeapps007/evm-bridge.</p>
+  </div>
+</section>
+
+<section class="slide pending paper">
+  <div class="pad">
+    <div class="top"><h2>Messengers carry signatures, nothing more</h2><span class="sign">SteemVM ↔ BNB Chain: pending approval</span></div>
+    <div class="split" style="grid-template-columns:1.25fr 1fr;gap:72px;align-items:start">
+      <div class="tablewrap"><table class="parts wide">
+        <tbody>
+          <tr><th>Who</th><td>Any validator that switches it on. It’s optional</td></tr>
+          <tr><th>Needs</th><td>At least 0.005 BNB for gas, and approval by 75%</td></tr>
+          <tr><th>Turns</th><td>Each transfer gives them an order, with 20 seconds per turn. If one is offline, the next takes over</td></tr>
+          <tr><th>Earns</th><td>The messenger fee, and half of the bridge fee</td></tr>
+          <tr><th>Pays</th><td>All gas on BNB Chain, also for new validator weights and settings</td></tr>
+        </tbody></table></div>
+      <div class="warn">
+        <h3>What a messenger can’t do</h3>
+        <p>Change an amount or a recipient.</p>
+        <p style="margin-top:12px">Deliver the same transfer twice.</p>
+        <p style="margin-top:12px">Deliver anything without signatures from 75% of the weight.</p>
+        <p style="margin-top:12px">A dishonest one can only do nothing. Then the next one delivers.</p>
+      </div>
+    </div>
+    <p style="margin-top:auto"><b>If every messenger stops,</b> transfers to BNB Chain wait until one is back. The way to SteemVM goes on, because it doesn’t need them.</p>
   </div>
 </section>
 
@@ -311,6 +427,22 @@ nav span{min-width:58px;text-align:center}
         <p style="margin-top:16px">Validators don’t lose stake for a false signature yet.</p>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="slide pending paper">
+  <div class="pad">
+    <div class="top"><h2>What happens when something goes wrong</h2><span class="sign">SteemVM ↔ BNB Chain: pending approval</span></div>
+    <div class="tablewrap" style="margin-top:34px"><table class="compare risks"><colgroup><col><col></colgroup>
+      <tbody>
+        <tr><th>More than 25% of the weight is offline</th><td>Transfers wait and arrive later. If they never return, two thirds can replace them after 28 days</td></tr>
+        <tr><th>A data provider reports something false</th><td>It doesn’t count, because a second one must say the same</td></tr>
+        <tr><th>An oracle sees tokens that nothing backs</th><td>It stops signing at once and votes to stop the bridge. 67% stop both sides</td></tr>
+        <tr><th>Keys with 75% of the weight are stolen</th><td>The thief can create and release tokens until the bridge stops. There is no limit on the amount unless validators set one</td></tr>
+        <tr><th>The bridge is stopped</th><td>New transfers and payouts wait. Wrapped tokens stay yours, and you can still send them on BNB Chain</td></tr>
+        <tr><th>A contract has a mistake</th><td>67% stop the bridge. 75% can replace the code, after 48 hours</td></tr>
+        <tr><th>Validators with 75% work together against users</th><td>No contract can stop them. This is what users have to trust</td></tr>
+      </tbody></table></div>
   </div>
 </section>
 
@@ -343,10 +475,10 @@ nav span{min-width:58px;text-align:center}
       <thead><tr><td></td><th>Steem ↔ SteemVM</th><th>SteemVM ↔ BNB Chain</th></tr></thead>
       <tbody>
         <tr><th>Status</th><td><span class="tag">Open</span></td><td><span class="tag p">Pending approval</span></td></tr>
-        <tr><th>Tokens</th><td>STEEM, SBD</td><td>STEEM, SBD, SHERPA. More by vote</td></tr>
-        <tr><th>Originals are held in</th><td>svm.bank, an account on Steem</td><td>A safe contract on SteemVM</td></tr>
+        <tr><th>Tokens</th><td>STEEM, SBD</td><td>STEEM, SBD, SHERPA. USDC later, by vote</td></tr>
+        <tr><th>Originals are held in</th><td>svm.bank, an account on Steem</td><td>A safe contract on SteemVM. For USDC, one on BNB Chain</td></tr>
         <tr><th>Weight needed</th><td>Two thirds to come in, 75% to pay out</td><td>75% in both directions</td></tr>
-        <tr><th>Bridge fee</th><td>0.25% in both directions, all to stakers</td><td>0.10% plus messenger fee, free on the way back</td></tr>
+        <tr><th>Bridge fee</th><td>0.25% in both directions, all to stakers</td><td>0.10% plus messenger fee to BNB, free to SteemVM</td></tr>
         <tr><th>Usual time</th><td>One to two minutes in, a few minutes out</td><td>Under a minute in tests</td></tr>
         <tr><th>Minimum</th><td>None</td><td>$5 to BNB Chain</td></tr>
         <tr><th>If it gets stuck</th><td>Withdrawals are refunded after about 3.5 days</td><td>Transfers wait and arrive later</td></tr>
@@ -391,6 +523,10 @@ const FLOWS={
     {a:'safe',b:1,m:0,g:0},{a:'safe',b:0,m:'right',g:0},{a:'safe',b:0,m:'gate2',g:0},{a:'safe',b:0,m:'left',g:1},{a:'you',b:0,m:0,g:1}]},
   toBnb:{planned:1,left:['SteemVM','You','Safe'],right:['BNB Chain','You'],gate:'75% must sign',a:'1,000',b:'999',ua:'STEEM',ub:'wSTEEM',steps:[
     {a:'you',b:0,m:0,g:0},{a:'safe',b:0,m:0,g:0},{a:'safe',b:0,m:'gate',g:0},{a:'safe',b:0,m:'right',g:1},{a:'safe',b:1,m:0,g:1}]},
+  usdcIn:{planned:1,left:['BNB Chain','You','Safe'],right:['SteemVM','You'],gate:'75% must confirm',a:'100',b:'100',ua:'USDC',ub:'wUSDC',steps:[
+    {a:'you',b:0,m:0,g:0},{a:'safe',b:0,m:0,g:0},{a:'safe',b:0,m:'gate',g:0},{a:'safe',b:0,m:'right',g:1},{a:'safe',b:1,m:0,g:1}]},
+  usdcOut:{planned:1,left:['BNB Chain','You','Safe'],right:['SteemVM','You'],gate:'75% must sign',a:'99.90',b:'100',ua:'USDC',ub:'wUSDC',steps:[
+    {a:'safe',b:1,m:0,g:0},{a:'safe',b:0,m:'right',g:0},{a:'safe',b:0,m:'gate2',g:0},{a:'safe',b:0,m:'left',g:1},{a:'you',b:0,m:0,g:1}]},
   fromBnb:{planned:1,left:['SteemVM','You','Safe'],right:['BNB Chain','You'],gate:'75% must confirm',a:'999',b:'999',ua:'STEEM',ub:'wSTEEM',steps:[
     {a:'safe',b:1,m:0,g:0},{a:'safe',b:0,m:'right',g:0},{a:'safe',b:0,m:'gate2',g:0},{a:'safe',b:0,m:'left',g:1},{a:'you',b:0,m:0,g:1}]}
 };
