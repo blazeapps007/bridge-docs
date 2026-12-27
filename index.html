@@ -41,6 +41,7 @@ th,td{padding:11px 14px 11px 0;border-bottom:1px solid var(--line);vertical-alig
 code{font-size:.92em;background:var(--wash);padding:2px 6px;border-radius:4px}
 pre{background:var(--ink);color:#fff;padding:16px 18px;border-radius:8px;margin-top:14px;overflow-x:auto}
 pre code{background:none;padding:0}
+.ad{overflow-wrap:anywhere;font-size:.92em}
 .note{background:var(--wash);border-radius:8px;padding:18px 20px;margin-top:20px}
 footer{border-top:1px solid var(--line);margin-top:72px;padding:24px 0 48px;color:var(--soft);font-size:17px}
 /* the one moving thing: a token crosses, a few times, then rests */
@@ -57,7 +58,7 @@ footer{border-top:1px solid var(--line);margin-top:72px;padding:24px 0 48px;colo
 </style>
 </head>
 <body>
-<div class="bar"><b>SteemVM bridge</b><a href="#how">How it works</a><a href="#cost">Cost</a><a href="#validators">Validators</a><a href="#safety">Safety</a></div>
+<div class="bar"><b>SteemVM bridge</b><a href="#how">How it works</a><a href="#cost">Cost</a><a href="#validators">Validators</a><a href="#addresses">Addresses</a><a href="#safety">Safety</a></div>
 <main>
 <h1>Move tokens between SteemVM and BNB Chain</h1>
 <p class="lead">The bridge locks your token on one chain and gives you the same amount on the other. When you return it, your original is unlocked.</p>
@@ -96,11 +97,11 @@ footer{border-top:1px solid var(--line);margin-top:72px;padding:24px 0 48px;colo
 <thead><tr><th></th><th>To BNB Chain</th><th>To SteemVM</th></tr></thead>
 <tbody>
 <tr><td>Bridge fee</td><td>0.10% of the amount</td><td>Free</td></tr>
-<tr><td>Delivery</td><td>About 0.25 STEEM, paid to the messenger</td><td>Free</td></tr>
+<tr><td>Delivery</td><td>About 0.4 STEEM, paid to the messenger</td><td>Free</td></tr>
 <tr><td>Network gas</td><td>A little STEEM</td><td>A little BNB</td></tr>
 <tr><td>Smallest transfer</td><td>STEEM, SBD and SHERPA: worth $5<br>5 USDC, 0.012 BNB</td><td>1 STEEM, 0.1 SBD, 100&nbsp;SHERPA<br>5 USDC, 0.012 BNB</td></tr>
 </tbody></table></div>
-<p class="note"><b>Example:</b> you send 1,000 STEEM to BNB Chain. The bridge fee is 1 STEEM, so you receive 999 wSTEEM. The delivery costs about 0.25 STEEM on top.</p>
+<p class="note"><b>Example:</b> you send 1,000 STEEM to BNB Chain. The bridge fee is 1 STEEM, so you receive 999 wSTEEM. The delivery costs about 0.4 STEEM on top.</p>
 <p style="margin-top:18px">Half of the bridge fee goes to the messenger, a quarter to the validators and a quarter to the treasury. The delivery price follows the gas price on BNB Chain.</p>
 
 <h2>Who runs the bridge</h2>
@@ -125,7 +126,34 @@ footer{border-top:1px solid var(--line);margin-top:72px;padding:24px 0 48px;colo
 <pre><code>docker exec steemvm-oracle-go steem-oracle-go bridge status</code></pre>
 <h3>Earn fees as a messenger</h3>
 <p>This is optional. Keep at least 0.005 BNB at your operator address on BNB Chain, better 0.02, and add <code>ORACLE_MESSENGER_ENABLED=true</code> to <code>oracle/.env</code>. Then restart the oracle.</p>
-<p>The <a href="https://docs.svmapp.com">validator guide</a> explains every step.</p>
+<p>The <a href="https://docs.svmapp.com/validate/bridge-to-bnb-chain">validator guide</a> explains every step.</p>
+
+<h2 id="addresses">Official addresses</h2>
+<p>Anyone can create a token with the same name, so compare the address before you use one. Each link shows the contract and its source code.</p>
+<h3>On BNB Chain</h3>
+<div class="scroll"><table>
+<thead><tr><th>Name</th><th>Address</th></tr></thead>
+<tbody>
+<tr><td>wSTEEM</td><td><a class="ad" href="https://bscscan.com/address/0x0a724597d511A09F6b5DF21826921522F9de9145">0x0a724597d511A09F6b5DF21826921522F9de9145</a></td></tr>
+<tr><td>wSBD</td><td><a class="ad" href="https://bscscan.com/address/0x987d0545eD4E0BdaFC0606E167e27AccE68C0765">0x987d0545eD4E0BdaFC0606E167e27AccE68C0765</a></td></tr>
+<tr><td>wSHERPA</td><td><a class="ad" href="https://bscscan.com/address/0xFee443DC627a9fd1A20DDc25085C78BC8CA26667">0xFee443DC627a9fd1A20DDc25085C78BC8CA26667</a></td></tr>
+<tr><td>USDC</td><td><a class="ad" href="https://bscscan.com/address/0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d">0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d</a></td></tr>
+<tr><td>WBNB</td><td><a class="ad" href="https://bscscan.com/address/0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c">0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c</a></td></tr>
+<tr><td>Bridge</td><td><a class="ad" href="https://bscscan.com/address/0x74F9741dD2369B7eA54357A762f4d997E6b5a49F">0x74F9741dD2369B7eA54357A762f4d997E6b5a49F</a></td></tr>
+<tr><td>Bridge vault</td><td><a class="ad" href="https://bscscan.com/address/0xbF55F05A156253971ff7CB176e8914e17b15fa14">0xbF55F05A156253971ff7CB176e8914e17b15fa14</a></td></tr>
+</tbody></table></div>
+<h3>On SteemVM</h3>
+<div class="scroll"><table>
+<thead><tr><th>Name</th><th>Address</th></tr></thead>
+<tbody>
+<tr><td>STEEM</td><td>The chain’s own coin, so it has no address</td></tr>
+<tr><td>SBD</td><td><a class="ad" href="https://evmscan.steemvmscan.com/address/0x0000000000000000000000000000000000000901">0x0000000000000000000000000000000000000901</a></td></tr>
+<tr><td>SHERPA</td><td><a class="ad" href="https://evmscan.steemvmscan.com/address/0x6103286f7e807a9E582EDB35c503D0ee7851DE58">0x6103286f7e807a9E582EDB35c503D0ee7851DE58</a></td></tr>
+<tr><td>bnb.USDC</td><td><a class="ad" href="https://evmscan.steemvmscan.com/address/0x65Ba9B69c3b97E671cDc73A1A2De98F29F41d768">0x65Ba9B69c3b97E671cDc73A1A2De98F29F41d768</a></td></tr>
+<tr><td>wBNB</td><td><a class="ad" href="https://evmscan.steemvmscan.com/address/0xb7C46e32bCf50d2bE3EE3556e3B8c6A2f6f8363d">0xb7C46e32bCf50d2bE3EE3556e3B8c6A2f6f8363d</a></td></tr>
+<tr><td>Bridge</td><td><a class="ad" href="https://evmscan.steemvmscan.com/address/0xa18Cac02A3DeF6290e3086C82f9B93ae84566311">0xa18Cac02A3DeF6290e3086C82f9B93ae84566311</a></td></tr>
+<tr><td>Bridge vault</td><td><a class="ad" href="https://evmscan.steemvmscan.com/address/0xA61A0fb765183D1F61BF235626188Dc9b3A24990">0xA61A0fb765183D1F61BF235626188Dc9b3A24990</a></td></tr>
+</tbody></table></div>
 
 <h2 id="safety">Before you use it</h2>
 <ul>
@@ -134,7 +162,7 @@ footer{border-top:1px solid var(--line);margin-top:72px;padding:24px 0 48px;colo
 <li><b>You trust the validators.</b> If validators with 75% of the weight worked together, they could take what the bridge holds.</li>
 <li><b>No independent company has audited the contracts.</b> They were tested and checked twice with AI. The reports are public.</li>
 <li><b>USDC on BNB Chain is Binance’s version,</b> not Circle’s own.</li>
-<li><b>Watch out for fake tokens.</b> Anyone can create a token called wSTEEM. Trust only the addresses in the <a href="https://github.com/blazeapps007/evm-bridge">bridge’s GitHub repository</a>.</li>
+<li><b>Watch out for fake tokens.</b> Anyone can create a token called wSTEEM. Trust only the <a href="#addresses">addresses above</a>. The <a href="https://github.com/blazeapps007/evm-bridge/blob/main/DEPLOYMENTS.md">bridge’s GitHub repository</a> has the same list.</li>
 </ul>
 <footer>Code, audits and test reports: <a href="https://github.com/blazeapps007/evm-bridge">github.com/blazeapps007/evm-bridge</a></footer>
 </main>
